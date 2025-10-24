@@ -11,4 +11,13 @@ import java.util.UUID;
 public interface PropertyRepository extends JpaRepository<Property, String> {
     @Override
     List<Property> findAll();
+
+    @Override
+    Optional<Property> findById(String id);
+
+    List<Property> findByTypeAndActiveStatus(int type, int activeStatus);
+
+    List<Property> findByType(int type);
+
+    List<Property> findByActiveStatus(int activeStatus);
 }

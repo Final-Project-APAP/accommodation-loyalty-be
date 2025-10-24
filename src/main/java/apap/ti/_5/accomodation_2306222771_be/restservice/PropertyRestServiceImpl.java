@@ -120,9 +120,15 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public List<PropertyResponseDTO> getAllProperty() {
-        return propertyRepository.findAll().stream()
+        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findAll().stream()
             .map(this::convertToDto)
-            .collect(Collectors.toList());
+            .collect(Collectors.toList()));
+        
+        if (properties.isEmpty()) {
+            return null;
+        }
+
+        return properties;
     }
 
     @Override
@@ -148,25 +154,53 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public List<PropertyResponseDTO> getPropertyByType(int type) {
-        return propertyRepository.findAll().stream()
-            .filter(property -> property.getType() == type)
+        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findByType(type).stream()
             .map(this::convertToDto)
-            .collect(Collectors.toList());
+            .collect(Collectors.toList()));
+        
+        if (properties.isEmpty()) {
+            return null;
+        }
+
+        return properties;
     }
 
     @Override
     public List<PropertyResponseDTO> getPropertyByStatus(int activeStatus) {
-        return propertyRepository.findAll().stream()
-            .filter(property -> property.getActiveStatus() == activeStatus)
+        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findByActiveStatus(activeStatus).stream()
             .map(this::convertToDto)
-            .collect(Collectors.toList());
+            .collect(Collectors.toList()));
+        
+        if (properties.isEmpty()) {
+            return null;
+        }
+
+        return properties;
     }
 
     @Override
     public List<PropertyResponseDTO> getPropertyByTypeAndActiveStatus(int type, int activeStatus) {
-        return propertyRepository.findAll().stream()
-            .filter(property -> property.getType() == type && property.getActiveStatus() == activeStatus)
+        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findByTypeAndActiveStatus(type, activeStatus).stream()
             .map(this::convertToDto)
-            .collect(Collectors.toList());
+            .collect(Collectors.toList()));
+        
+        if (properties.isEmpty()) {
+            return null;
+        }
+
+        return properties;
+    }
+
+    @Override
+    public List<PropertyResponseDTO> getPropertyById(String id) {
+
+        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findById(id).stream()
+            .map(this::convertToDto)
+            .collect(Collectors.toList()));
+        
+        if (properties.isEmpty()) {
+            return null;
+        }
+        return properties;
     }
 }

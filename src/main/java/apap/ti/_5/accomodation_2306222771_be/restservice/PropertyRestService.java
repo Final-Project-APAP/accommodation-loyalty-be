@@ -18,4 +18,6 @@ public interface PropertyRestService {
     List<PropertyResponseDTO> getPropertyByStatus(int activeStatus);
 
     List<PropertyResponseDTO> getPropertyByTypeAndActiveStatus(int type, int activeStatus);
+
+    List<PropertyResponseDTO> getPropertyById(String id);
 }

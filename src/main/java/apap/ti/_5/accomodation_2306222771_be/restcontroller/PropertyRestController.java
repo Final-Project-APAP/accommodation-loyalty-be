@@ -19,6 +19,12 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/property")
 public class PropertyRestController {
+
+    public static final String CREATE_PROPERTY = "/create";
+    public static final String UPDATE_PROPERTY = "/update";
+    public static final String DELETE_PROPERTY = "/delete/{id}";
+    public static final String VIEW_PROPERTY = "/{id}";
+
     private final PropertyRestService propertyRestService;
 
     public PropertyRestController(PropertyRestService propertyRestService) {
@@ -58,5 +64,21 @@ public class PropertyRestController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
     
-    
+    @GetMapping(VIEW_PROPERTY)
+    public ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> getPropertyById(
+            @PathVariable String id
+    ) {
+        var baseResponseDTO = new BaseResponseDTO<List<PropertyResponseDTO>>();
+        List<PropertyResponseDTO> properties = propertyRestService.getPropertyById(id);
+
+        if (properties.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        baseResponseDTO.setData(properties);
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setMessage("Property retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
 }
