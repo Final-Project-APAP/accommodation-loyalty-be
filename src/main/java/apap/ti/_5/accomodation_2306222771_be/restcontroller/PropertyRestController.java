@@ -1,5 +1,62 @@
 package apap.ti._5.accomodation_2306222771_be.restcontroller;
 
+import apap.ti._5.accomodation_2306222771_be.restdto.BaseResponseDTO;
+import apap.ti._5.accomodation_2306222771_be.restservice.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
+import jakarta.validation.Valid;
+import apap.ti._5.accomodation_2306222771_be.model.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.*;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/property")
 public class PropertyRestController {
+    private final PropertyRestService propertyRestService;
+
+    public PropertyRestController(PropertyRestService propertyRestService) {
+        this.propertyRestService = propertyRestService;
+    }
+
+    @GetMapping()
+    public ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> getAllProperties(
+            @RequestParam(required = false) Integer type,
+            @RequestParam(required = false) Integer activeStatus
+        ) {
+
+        var baseResponseDTO = new BaseResponseDTO<List<PropertyResponseDTO>>();
+
+        List<PropertyResponseDTO> properties;
+
+        if (type != null && activeStatus != null) {
+            properties = propertyRestService.getPropertyByTypeAndActiveStatus(type, activeStatus);
+        }
+
+        else if (type != null) {
+            properties = propertyRestService.getPropertyByType(type);
+        }
+
+        else if (activeStatus != null) {
+            properties = propertyRestService.getPropertyByStatus(activeStatus);
+        }
+
+        else {
+            properties = propertyRestService.getAllProperty();
+        }
+
+        baseResponseDTO.setData(properties);
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setMessage("Properties retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+    
     
 }

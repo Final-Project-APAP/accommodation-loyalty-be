@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 
 import apap.ti._5.accomodation_2306222771_be.model.*;
 import apap.ti._5.accomodation_2306222771_be.repository.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.property.PropertyResponseDTO;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -34,7 +36,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         if (listAccommodationBooking == null) {
             return 0;
         }
-        
+
         return listAccommodationBooking.size();
     }
 }
