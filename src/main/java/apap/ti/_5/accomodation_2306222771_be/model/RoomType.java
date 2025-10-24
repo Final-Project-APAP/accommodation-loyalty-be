@@ -17,7 +17,7 @@ import jakarta.persistence.*;
 @Builder(toBuilder = true)
 @Entity
 @Table(name = "room_type")
-@SQLDelete(sql = "UPDATE room_type SET deleted_at = NOW() WHERE id = ?")
+@SQLDelete(sql = "UPDATE room_type SET deleted_at = NOW() WHERE room_type_id = ?")
 @Where(clause = "deleted_at IS NULL")
 public class RoomType {
     @Id
@@ -41,6 +41,10 @@ public class RoomType {
 
     @Column(name = "floor", nullable = false)
     private int floor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "property_id", referencedColumnName = "property_id")
+    private Property property;
 
     @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @Where(clause = "deleted_at IS NULL")

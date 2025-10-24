@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
+import java.util.List;
 
 import java.time.LocalDateTime;
 import jakarta.persistence.*;
@@ -15,8 +16,8 @@ import jakarta.persistence.*;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @Entity
-@Table(name = "room_type")
-@SQLDelete(sql = "UPDATE room_type SET deleted_at = NOW() WHERE id = ?")
+@Table(name = "room")
+@SQLDelete(sql = "UPDATE room SET deleted_at = NOW() WHERE room_id = ?")
 @Where(clause = "deleted_at IS NULL")
 public class Room {
     @Id
@@ -40,6 +41,14 @@ public class Room {
 
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "room_type_id", referencedColumnName = "room_type_id")
+    private RoomType roomType;
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Where(clause = "deleted_at IS NULL")
+    private List<AccommodationBooking> listAccommodationBooking;
 
     @Column(name = "updated_date", nullable = false)
     private LocalDateTime updatedDate;

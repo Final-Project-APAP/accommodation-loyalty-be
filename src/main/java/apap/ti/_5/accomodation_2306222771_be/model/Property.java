@@ -18,7 +18,7 @@ import jakarta.persistence.*;
 @Builder(toBuilder = true)
 @Entity
 @Table(name = "property")
-@SQLDelete(sql = "UPDATE property SET deleted_at = NOW() WHERE id = ?")
+@SQLDelete(sql = "UPDATE property SET deleted_at = NOW() WHERE property_id = ?")
 @Where(clause = "deleted_at IS NULL")
 public class Property {
 

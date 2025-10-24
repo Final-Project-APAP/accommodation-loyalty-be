@@ -1,5 +1,10 @@
 package apap.ti._5.accomodation_2306222771_be.restservice;
 
-public class PropertyRestService {
-    
+
+import java.util.List;
+import apap.ti._5.accomodation_2306222771_be.model.Property;
+public interface PropertyRestService {
+    List<Property> getAllProperty();
+
+    int totalProperty();
 }

@@ -17,7 +17,7 @@ import jakarta.persistence.*;
 @Builder(toBuilder = true)
 @Entity
 @Table(name = "accomodation_booking")
-@SQLDelete(sql = "UPDATE accomodation_booking SET deleted_at = NOW() WHERE id = ?")
+@SQLDelete(sql = "UPDATE accomodation_booking SET deleted_at = NOW() WHERE booking_id = ?")
 @Where(clause = "deleted_at IS NULL")
 public class AccommodationBooking {
     @Id
@@ -62,6 +62,10 @@ public class AccommodationBooking {
 
     @Column(name = "capacity", nullable = false)
     private int capacity;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "room_id", referencedColumnName = "room_id")
+    private Room room;
 
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
