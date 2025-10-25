@@ -2,8 +2,10 @@ package apap.ti._5.accomodation_2306222771_be.restcontroller;
 
 import apap.ti._5.accomodation_2306222771_be.restdto.BaseResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.AddRoomTypesToPropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restservice.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeResponseDTO;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -23,11 +25,15 @@ public class PropertyRestController {
     public static final String UPDATE_PROPERTY_DETAIL = "/update/{id}";
     public static final String DELETE_PROPERTY = "/delete/{id}";
     public static final String VIEW_PROPERTY = "/{id}";
+    public static final String UPDATE_ROOM = "/updateroom/{propertyId}";
+    public static final String UPDATE_ROOM_SUBMIT = "/updateroom";
 
     private final PropertyRestService propertyRestService;
+    private final RoomTypeRestService roomTypeRestService;
 
-    public PropertyRestController(PropertyRestService propertyRestService) {
+    public PropertyRestController(PropertyRestService propertyRestService, RoomTypeRestService roomTypeRestService) {
         this.propertyRestService = propertyRestService;
+        this.roomTypeRestService = roomTypeRestService;
     }
 
     @GetMapping()
@@ -178,6 +184,64 @@ public class PropertyRestController {
             baseResponseDTO.setMessage(e.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @GetMapping(UPDATE_ROOM)
+    public ResponseEntity<BaseResponseDTO<PropertyDetailForRoomTypeDTO>> getUpdateRoomForm(@PathVariable String propertyId) {
+        var baseResponseDTO = new BaseResponseDTO<PropertyDetailForRoomTypeDTO>();
+
+        try {
+            PropertyDetailForRoomTypeDTO propertyDetail = roomTypeRestService.getPropertyDetailForRoomType(propertyId);
+            
+            baseResponseDTO.setData(propertyDetail);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Property detail for room type retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping(UPDATE_ROOM_SUBMIT)
+    public ResponseEntity<BaseResponseDTO<List<RoomTypeResponseDTO>>> addRoomTypesToProperty(
+            @Valid @RequestBody AddRoomTypesToPropertyRequestDTO dto,
+            BindingResult bindingResult) {
+        
+        var baseResponseDTO = new BaseResponseDTO<List<RoomTypeResponseDTO>>();
+
+        if (bindingResult.hasErrors()) {
+            StringBuilder errorMessage = new StringBuilder("Validation failed: ");
+            for (FieldError error : bindingResult.getFieldErrors()) {
+                errorMessage.append(error.getField())
+                           .append(" - ")
+                           .append(error.getDefaultMessage())
+                           .append("; ");
+            }
+            
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessage.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        try {
+            List<RoomTypeResponseDTO> createdRoomTypes = roomTypeRestService.addRoomTypesToProperty(dto.getPropertyId(), dto);
+            
+            baseResponseDTO.setData(createdRoomTypes);
+            baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+            baseResponseDTO.setMessage("Room types added successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
     }
 }

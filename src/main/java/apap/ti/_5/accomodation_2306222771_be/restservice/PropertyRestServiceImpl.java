@@ -144,12 +144,12 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 .build();
 
         Property savedProperty = propertyRepository.save(newProperty);
-        int counter = 1;
+
 
         List<RoomType> roomTypes = new ArrayList<>();
         for (CreateRoomTypeRequestDTO roomTypeDTO : request.getRoomTypes()) {
             RoomType roomType = RoomType.builder()
-                    .roomTypeId(generateRoomTypeId(counter++, roomTypeDTO.getName(), roomTypeDTO.getFloor()))
+                    .roomTypeId(generateRoomTypeId(getPropertyCounter(savedProperty.getPropertyId()), roomTypeDTO.getName(), roomTypeDTO.getFloor()))
                     .name(roomTypeDTO.getName())
                     .price(roomTypeDTO.getPrice())
                     .description(roomTypeDTO.getDescription())
@@ -188,6 +188,19 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         return convertToDto(savedProperty);
     }
 
+    public int getPropertyCounter(String propertyId) {
+        try {
+            String[] parts = propertyId.split("-");
+            if (parts.length > 0) {
+                String counterStr = parts[parts.length - 1];
+                return Integer.parseInt(counterStr);
+            }
+            return 0;
+        } catch (NumberFormatException e) {
+            throw new RuntimeException("Invalid property ID format: " + propertyId);
+        }
+    }
+
     @Override
     public PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO request) {
         Property existingProperty = propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
@@ -217,7 +230,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         if (hasActiveBookings(id)) {
             throw new RuntimeException("Cannot delete property. There are active bookings.");
         }
-        
+
         Property property = propertyRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Property not found"));
         
