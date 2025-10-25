@@ -161,4 +161,23 @@ public class PropertyRestController {
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
         }
     }
+
+    @DeleteMapping(DELETE_PROPERTY)
+    public ResponseEntity<BaseResponseDTO<PropertyResponseDTO>> deleteProperty(@PathVariable String id) {
+        var baseResponseDTO = new BaseResponseDTO<PropertyResponseDTO>();
+
+        try {
+            PropertyResponseDTO propertyResponseDTO = propertyRestService.deletePropertyById(id);
+            baseResponseDTO.setData(propertyResponseDTO);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Property deleted successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+    }
 }

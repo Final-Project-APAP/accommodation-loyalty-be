@@ -36,4 +36,6 @@ public interface PropertyRestService {
     PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO updatePropertyRequestDTO);
 
     PropertyDetailResponseDTO getPropertyDetailById(String propertyId);
+
+    PropertyResponseDTO deletePropertyById(String id);
 }

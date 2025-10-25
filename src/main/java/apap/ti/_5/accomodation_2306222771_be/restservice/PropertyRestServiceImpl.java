@@ -16,7 +16,6 @@ import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.CreateRoom
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.UpdateRoomTypeRequestDTO;
 
 import org.springframework.stereotype.Service;
-import jakarta.annotation.PostConstruct;
 
 @Service
 public class PropertyRestServiceImpl implements PropertyRestService {
@@ -24,107 +23,16 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     private final PropertyRepository propertyRepository;
     private final RoomTypeRepository roomTypeRepository;
     private final RoomRepository roomRepository;
+    private final AccommodationBookingRepository accommodationBookingRepository;
 
-    public PropertyRestServiceImpl(PropertyRepository propertyRepository, RoomTypeRepository roomTypeRepository, RoomRepository roomRepository) {
+    public PropertyRestServiceImpl(PropertyRepository propertyRepository, RoomTypeRepository roomTypeRepository, RoomRepository roomRepository, AccommodationBookingRepository accommodationBookingRepository) {
         this.propertyRepository = propertyRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.roomRepository = roomRepository;
+        this.accommodationBookingRepository = accommodationBookingRepository;
     }
 
     int counter = 1;
-
-    @PostConstruct
-    public void createDummyData() {
-        if (propertyRepository.count() == 0) {
-            Property property1 = Property.builder()
-                    .propertyId("PROP001")
-                    .propertyName("Grand Hotel Jakarta")
-                    .type(1) // 1 = Hotel
-                    .address("Jl. MH Thamrin No. 1, Jakarta Pusat")
-                    .province(1) // 1 = DKI Jakarta
-                    .description("Luxury hotel in the heart of Jakarta with modern facilities")
-                    .totalRoom(150)
-                    .activeStatus(1) // 1 = Active
-                    .income(25000000)
-                    .ownerName("PT Grand Hotel Indonesia")
-                    .ownerId(UUID.randomUUID())
-                    .createdDate(LocalDateTime.now())
-                    .updatedDate(LocalDateTime.now())
-                    .build();
-
-            Property property2 = Property.builder()
-                    .propertyId("PROP002")
-                    .propertyName("Bali Beach Resort")
-                    .type(2) // 2 = Resort
-                    .address("Jl. Pantai Kuta No. 88, Badung, Bali")
-                    .province(2) // 2 = Bali
-                    .description("Beachfront resort with stunning ocean views")
-                    .totalRoom(75)
-                    .activeStatus(1) // 1 = Active
-                    .income(18000000)
-                    .ownerName("Bali Resort Management")
-                    .ownerId(UUID.randomUUID())
-                    .createdDate(LocalDateTime.now())
-                    .updatedDate(LocalDateTime.now())
-                    .build();
-
-            Property property3 = Property.builder()
-                    .propertyId("PROP003")
-                    .propertyName("Bandung Villa Collection")
-                    .type(3) // 3 = Villa
-                    .address("Jl. Raya Lembang No. 123, Bandung")
-                    .province(3) // 3 = Jawa Barat
-                    .description("Private villa collection in the cool mountains of Bandung")
-                    .totalRoom(20)
-                    .activeStatus(1) // 1 = Active
-                    .income(12000000)
-                    .ownerName("Villa Lembang Group")
-                    .ownerId(UUID.randomUUID())
-                    .createdDate(LocalDateTime.now())
-                    .updatedDate(LocalDateTime.now())
-                    .build();
-
-            Property property4 = Property.builder()
-                    .propertyId("PROP004")
-                    .propertyName("Surabaya Budget Inn")
-                    .type(1) // 1 = Hotel
-                    .address("Jl. Pemuda No. 45, Surabaya")
-                    .province(4) // 4 = Jawa Timur
-                    .description("Affordable accommodation for business travelers")
-                    .totalRoom(50)
-                    .activeStatus(0) // 0 = Inactive
-                    .income(5000000)
-                    .ownerName("Budget Inn Chain")
-                    .ownerId(UUID.randomUUID())
-                    .createdDate(LocalDateTime.now())
-                    .updatedDate(LocalDateTime.now())
-                    .build();
-
-            Property property5 = Property.builder()
-                    .propertyId("PROP005")
-                    .propertyName("Yogyakarta Heritage Hotel")
-                    .type(1) // 1 = Hotel
-                    .address("Jl. Malioboro No. 60, Yogyakarta")
-                    .province(5) // 5 = DIY Yogyakarta
-                    .description("Heritage hotel showcasing Javanese culture and architecture")
-                    .totalRoom(80)
-                    .activeStatus(1) // 1 = Active
-                    .income(15000000)
-                    .ownerName("Heritage Hospitality")
-                    .ownerId(UUID.randomUUID())
-                    .createdDate(LocalDateTime.now())
-                    .updatedDate(LocalDateTime.now())
-                    .build();
-
-            propertyRepository.save(property1);
-            propertyRepository.save(property2);
-            propertyRepository.save(property3);
-            propertyRepository.save(property4);
-            propertyRepository.save(property5);
-
-            System.out.println("Dummy properties data created successfully!");
-        }
-    }
 
     @Override
     public List<PropertyResponseDTO> getAllProperty() {
@@ -305,6 +213,30 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     @Override
+    public PropertyResponseDTO deletePropertyById(String id) {
+        if (hasActiveBookings(id)) {
+            throw new RuntimeException("Cannot delete property. There are active bookings.");
+        }
+        
+        Property property = propertyRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Property not found"));
+        
+        if (property.getListRoomType() == null) {
+            return null;
+        }
+        
+        for (RoomType roomType : property.getListRoomType()) {
+            for (Room room : roomType.getListRoom()) {
+                roomRepository.delete(room);
+            }
+            roomTypeRepository.delete(roomType);
+        }
+        
+        propertyRepository.delete(property);
+        return convertToDto(property);
+    }
+
+    @Override
     public PropertyDetailResponseDTO getPropertyDetailById(String propertyId) {
             Property property = propertyRepository.findById(propertyId)
         .orElseThrow(() -> new RuntimeException("Property not found"));
@@ -388,5 +320,12 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     @Override
     public String generateRoomId(String propertyId, String roomName) {
         return String.format("%s-%s", propertyId, roomName);
+    }
+
+    public boolean hasActiveBookings(String propertyId) {
+        long activeBookingsCount = accommodationBookingRepository
+            .countActiveBookingsByPropertyId(propertyId, LocalDateTime.now());
+        
+        return activeBookingsCount > 0;
     }
 }
