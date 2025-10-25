@@ -1,13 +1,11 @@
 package apap.ti._5.accomodation_2306222771_be.restcontroller;
 
 import apap.ti._5.accomodation_2306222771_be.restdto.BaseResponseDTO;
-import apap.ti._5.accomodation_2306222771_be.restdto.request.property.CreatePropertyRequestDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.property.*;
 import apap.ti._5.accomodation_2306222771_be.restservice.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
 import jakarta.validation.Valid;
-import apap.ti._5.accomodation_2306222771_be.model.*;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -15,7 +13,6 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/property")
@@ -23,6 +20,7 @@ public class PropertyRestController {
 
     public static final String CREATE_PROPERTY = "/create";
     public static final String UPDATE_PROPERTY = "/update";
+    public static final String UPDATE_PROPERTY_DETAIL = "/update/{id}";
     public static final String DELETE_PROPERTY = "/delete/{id}";
     public static final String VIEW_PROPERTY = "/{id}";
 
@@ -108,5 +106,59 @@ public class PropertyRestController {
         baseResponseDTO.setMessage("Property created successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+
+    @GetMapping(UPDATE_PROPERTY_DETAIL)
+    public ResponseEntity<BaseResponseDTO<PropertyDetailResponseDTO>> updateProperty(@PathVariable String id) {
+        var baseResponseDTO = new BaseResponseDTO<PropertyDetailResponseDTO>();
+
+        try {
+            PropertyDetailResponseDTO propertyDetail = propertyRestService.getPropertyDetailById(id);
+            
+            baseResponseDTO.setData(propertyDetail);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Property detail retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping(UPDATE_PROPERTY)
+    public ResponseEntity<BaseResponseDTO<PropertyResponseDTO>> updateProperty(@Valid @RequestBody UpdatePropertyRequestDTO dto, BindingResult bindingResult) {
+        var baseResponseDTO = new BaseResponseDTO<PropertyResponseDTO>();
+
+        if (bindingResult.hasErrors()) {
+            StringBuilder errorMessage = new StringBuilder("Validation failed: ");
+            for (FieldError error : bindingResult.getFieldErrors()) {
+                errorMessage.append(error.getField())
+                           .append(" - ")
+                           .append(error.getDefaultMessage())
+                           .append("; ");
+            }
+            
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessage.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        try {
+            PropertyResponseDTO propertyResponseDTO = propertyRestService.updatePropertyWithRoomType(dto);
+            baseResponseDTO.setData(propertyResponseDTO);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Property updated successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
     }
 }

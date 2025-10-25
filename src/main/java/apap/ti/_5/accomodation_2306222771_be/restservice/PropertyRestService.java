@@ -32,4 +32,8 @@ public interface PropertyRestService {
     String generateRoomName(int floor, int number);
 
     String generateRoomId(String propertyId, String roomName);
+
+    PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO updatePropertyRequestDTO);
+
+    PropertyDetailResponseDTO getPropertyDetailById(String propertyId);
 }

@@ -8,9 +8,12 @@ import java.util.stream.Collectors;
 
 import apap.ti._5.accomodation_2306222771_be.model.*;
 import apap.ti._5.accomodation_2306222771_be.repository.*;
-import apap.ti._5.accomodation_2306222771_be.restdto.response.property.PropertyResponseDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeDetailResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.CreatePropertyRequestDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.property.UpdatePropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.CreateRoomTypeRequestDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.UpdateRoomTypeRequestDTO;
 
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
@@ -277,6 +280,57 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         return convertToDto(savedProperty);
     }
 
+    @Override
+    public PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO request) {
+        Property existingProperty = propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
+        existingProperty.setPropertyName(request.getPropertyName());
+        existingProperty.setAddress(request.getAddress());
+        existingProperty.setDescription(request.getDescription());
+        existingProperty.setUpdatedDate(LocalDateTime.now());
+
+        // Update room types
+        List<UpdateRoomTypeRequestDTO> roomTypeRequests = request.getRoomTypes();
+        for (UpdateRoomTypeRequestDTO roomTypeRequest : roomTypeRequests) {
+            RoomType existingRoomType = roomTypeRepository.findById(roomTypeRequest.getRoomTypeId()).orElseThrow(() -> new RuntimeException("Room type not found"));
+            existingRoomType.setPrice(roomTypeRequest.getPrice());
+            existingRoomType.setDescription(roomTypeRequest.getDescription());
+            existingRoomType.setCapacity(roomTypeRequest.getCapacity());
+            existingRoomType.setFacility(roomTypeRequest.getFacility());
+            existingRoomType.setUpdatedDate(LocalDateTime.now());
+            roomTypeRepository.save(existingRoomType);
+        }
+
+        Property savedProperty = propertyRepository.save(existingProperty);
+        return convertToDto(savedProperty);
+    }
+
+    @Override
+    public PropertyDetailResponseDTO getPropertyDetailById(String propertyId) {
+            Property property = propertyRepository.findById(propertyId)
+        .orElseThrow(() -> new RuntimeException("Property not found"));
+    
+    return PropertyDetailResponseDTO.builder()
+        .propertyId(property.getPropertyId())
+        .propertyName(property.getPropertyName())
+        .address(property.getAddress())
+        .description(property.getDescription())
+        .roomTypes(property.getListRoomType().stream()
+            .map(this::convertRoomTypeToDto)
+            .collect(Collectors.toList()))
+        .build();
+    }
+
+    private RoomTypeDetailResponseDTO convertRoomTypeToDto(RoomType roomType) {
+        return RoomTypeDetailResponseDTO.builder()
+            .roomTypeId(roomType.getRoomTypeId())
+            .name(roomType.getName())
+            .description(roomType.getDescription())
+            .capacity(roomType.getCapacity())
+            .price(roomType.getPrice())
+            .facility(roomType.getFacility())
+            .build();
+    }
+
     public String generatePropertyId(int type, UUID ownerId) {
         String typeCode;
         switch (type) {
@@ -325,6 +379,9 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public String generateRoomName(int floor, int number) {
+        if (number >= 10) {
+            return String.format("%d%d", floor, number);
+        }
         return String.format("%d0%d", floor, number);
     }
 
