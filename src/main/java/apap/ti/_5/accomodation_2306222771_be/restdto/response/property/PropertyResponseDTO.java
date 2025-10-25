@@ -1,9 +1,5 @@
 package apap.ti._5.accomodation_2306222771_be.restdto.response.property;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

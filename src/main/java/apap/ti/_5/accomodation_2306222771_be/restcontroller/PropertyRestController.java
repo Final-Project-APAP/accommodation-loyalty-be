@@ -1,6 +1,7 @@
 package apap.ti._5.accomodation_2306222771_be.restcontroller;
 
 import apap.ti._5.accomodation_2306222771_be.restdto.BaseResponseDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.property.CreatePropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restservice.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
 import jakarta.validation.Valid;
@@ -80,5 +81,32 @@ public class PropertyRestController {
         baseResponseDTO.setMessage("Property retrieved successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
+    @PostMapping(CREATE_PROPERTY)
+    public ResponseEntity<BaseResponseDTO<PropertyResponseDTO>> createProperty(@Valid @RequestBody CreatePropertyRequestDTO dto, BindingResult bindingResult) {
+        var baseResponseDTO = new BaseResponseDTO<PropertyResponseDTO>();
+
+        if (bindingResult.hasErrors()) {
+            StringBuilder errorMessage = new StringBuilder("Validation failed: ");
+            for (FieldError error : bindingResult.getFieldErrors()) {
+                errorMessage.append(error.getField())
+                           .append(" - ")
+                           .append(error.getDefaultMessage())
+                           .append("; ");
+            }
+            
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessage.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        PropertyResponseDTO propertyResponseDTO = propertyRestService.createPropertyWithRoomType(dto);
+        baseResponseDTO.setData(propertyResponseDTO);
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setMessage("Property created successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 }

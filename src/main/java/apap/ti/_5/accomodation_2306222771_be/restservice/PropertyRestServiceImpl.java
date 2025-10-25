@@ -1,9 +1,6 @@
 package apap.ti._5.accomodation_2306222771_be.restservice;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -12,6 +9,8 @@ import java.util.stream.Collectors;
 import apap.ti._5.accomodation_2306222771_be.model.*;
 import apap.ti._5.accomodation_2306222771_be.repository.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.PropertyResponseDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.property.CreatePropertyRequestDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.CreateRoomTypeRequestDTO;
 
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
@@ -20,10 +19,16 @@ import jakarta.annotation.PostConstruct;
 public class PropertyRestServiceImpl implements PropertyRestService {
 
     private final PropertyRepository propertyRepository;
+    private final RoomTypeRepository roomTypeRepository;
+    private final RoomRepository roomRepository;
 
-    public PropertyRestServiceImpl(PropertyRepository propertyRepository) {
+    public PropertyRestServiceImpl(PropertyRepository propertyRepository, RoomTypeRepository roomTypeRepository, RoomRepository roomRepository) {
         this.propertyRepository = propertyRepository;
+        this.roomTypeRepository = roomTypeRepository;
+        this.roomRepository = roomRepository;
     }
+
+    int counter = 1;
 
     @PostConstruct
     public void createDummyData() {
@@ -202,5 +207,129 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             return null;
         }
         return properties;
+    }
+
+    @Override
+    public PropertyResponseDTO createPropertyWithRoomType(CreatePropertyRequestDTO request) {
+        int totalRoom = request.getRoomTypes().stream()
+                .mapToInt(CreateRoomTypeRequestDTO::getUnit)
+                .sum();
+
+        Property newProperty = Property.builder()
+                .propertyId(generatePropertyId(request.getType(), request.getOwnerId()))
+                .propertyName(request.getPropertyName())
+                .type(request.getType())
+                .address(request.getAddress())
+                .province(request.getProvince())
+                .description(request.getDescription())
+                .createdDate(LocalDateTime.now())
+                .updatedDate(LocalDateTime.now())
+                .listRoomType(new ArrayList<>())
+                .ownerName(request.getOwnerName())
+                .ownerId(request.getOwnerId())
+                .income(0)
+                .activeStatus(1)
+                .totalRoom(totalRoom)
+                .build();
+
+        Property savedProperty = propertyRepository.save(newProperty);
+        int counter = 1;
+
+        List<RoomType> roomTypes = new ArrayList<>();
+        for (CreateRoomTypeRequestDTO roomTypeDTO : request.getRoomTypes()) {
+            RoomType roomType = RoomType.builder()
+                    .roomTypeId(generateRoomTypeId(counter++, roomTypeDTO.getName(), roomTypeDTO.getFloor()))
+                    .name(roomTypeDTO.getName())
+                    .price(roomTypeDTO.getPrice())
+                    .description(roomTypeDTO.getDescription())
+                    .capacity(roomTypeDTO.getCapacity())
+                    .facility(roomTypeDTO.getFacility())
+                    .floor(roomTypeDTO.getFloor())
+                    .property(savedProperty)
+                    .createdDate(LocalDateTime.now())
+                    .updatedDate(LocalDateTime.now())
+                    .listRoom(new ArrayList<>())
+                    .build();
+            
+            RoomType savedRoomType = roomTypeRepository.save(roomType);
+
+            List<Room> rooms = new ArrayList<>();
+            for (int i = 0; i < roomTypeDTO.getUnit(); i++) {
+                Room room = Room.builder()
+                        .roomId(generateRoomId(savedProperty.getPropertyId(), generateRoomName(roomTypeDTO.getFloor(), i + 1)))
+                        .name(String.format(generateRoomName(roomTypeDTO.getFloor(), i + 1)))
+                        .roomType(savedRoomType)
+                        .createdDate(LocalDateTime.now())
+                        .updatedDate(LocalDateTime.now())
+                        .listAccommodationBooking(new ArrayList<>())
+                        .availabilityStatus(1) // 1 = Available
+                        .activeRoom(1)
+                        .maintenanceStart(LocalDateTime.now())
+                        .maintenanceEnd(LocalDateTime.now())
+                        .build();
+                rooms.add(room);
+            }
+            roomRepository.saveAll(rooms);
+            roomType.getListRoom().addAll(rooms);
+            roomTypes.add(savedRoomType);
+        }
+        savedProperty.getListRoomType().addAll(roomTypes);
+        return convertToDto(savedProperty);
+    }
+
+    public String generatePropertyId(int type, UUID ownerId) {
+        String typeCode;
+        switch (type) {
+            case 1:
+                typeCode = "HOT"; // Hotel
+                break;
+            case 2:
+                typeCode = "VIL"; // Villa
+                break;
+            case 3:
+                typeCode = "APT"; // Apartment
+                break;
+            default:
+                typeCode = "OTH"; // Other
+                break;
+        }
+
+        String ownerIdSegment = ownerId.toString().split("-")[2].toUpperCase();
+        int currentCount = counter++;
+
+        String currentCountSegment;
+        if (currentCount < 10) {
+            currentCountSegment = "00" + currentCount;
+        } else if (currentCount < 100) {
+            currentCountSegment = "0" + currentCount;
+        } else {
+            currentCountSegment = String.valueOf(currentCount);
+        }
+
+        return String.format("%s-%s-%s", typeCode, ownerIdSegment, currentCountSegment);
+    }
+
+    @Override
+    public String generateRoomTypeId(int counter, String roomTypeName, int floor) {
+        String counterCode;
+        if (counter < 10) {
+            counterCode = "00" + counter;
+        } else if (counter < 100) {
+            counterCode = "0" + counter;
+        } else {
+            counterCode = String.valueOf(counter);
+        }
+
+        return String.format("%s-%s-%s", counterCode, roomTypeName, floor);
+    }
+
+    @Override
+    public String generateRoomName(int floor, int number) {
+        return String.format("%d0%d", floor, number);
+    }
+
+    @Override
+    public String generateRoomId(String propertyId, String roomName) {
+        return String.format("%s-%s", propertyId, roomName);
     }
 }

@@ -2,9 +2,11 @@ package apap.ti._5.accomodation_2306222771_be.restservice;
 
 
 import java.util.List;
+import java.util.UUID;
 
 import apap.ti._5.accomodation_2306222771_be.model.Property;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.property.*;
 
 public interface PropertyRestService {
     List<PropertyResponseDTO> getAllProperty();
@@ -20,4 +22,14 @@ public interface PropertyRestService {
     List<PropertyResponseDTO> getPropertyByTypeAndActiveStatus(int type, int activeStatus);
 
     List<PropertyResponseDTO> getPropertyById(String id);
+
+    PropertyResponseDTO createPropertyWithRoomType(CreatePropertyRequestDTO createPropertyRequestDTO);
+
+    String generatePropertyId(int type, UUID ownerId);
+
+    String generateRoomTypeId(int counter, String roomTypeName, int floor);
+
+    String generateRoomName(int floor, int number);
+
+    String generateRoomId(String propertyId, String roomName);
 }
