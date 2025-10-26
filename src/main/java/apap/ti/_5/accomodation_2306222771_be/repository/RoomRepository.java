@@ -9,4 +9,6 @@ import java.util.List;
 public interface RoomRepository extends JpaRepository<Room, String> {
     @Override
     List<Room> findAll();
+
+    List<Room> findByRoomTypeRoomTypeId(String roomTypeId);
 }

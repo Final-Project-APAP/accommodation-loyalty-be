@@ -1,6 +1,7 @@
 package apap.ti._5.accomodation_2306222771_be.restservice;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import java.util.stream.Collectors;
 import apap.ti._5.accomodation_2306222771_be.model.*;
 import apap.ti._5.accomodation_2306222771_be.repository.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.accomodationbooking.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.accommodationbooking.*;
 
 import org.springframework.stereotype.Service;
 
@@ -17,12 +19,15 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
     private final AccommodationBookingRepository accommodationBookingRepository;
     private final RoomRepository roomRepository;
+    private final PropertyRepository propertyRepository;
+    private final RoomTypeRepository roomTypeRepository;
 
-    public AccommodationBookingRestServiceImpl(AccommodationBookingRepository accommodationBookingRepository, RoomRepository roomRepository) {
+    public AccommodationBookingRestServiceImpl(AccommodationBookingRepository accommodationBookingRepository, RoomRepository roomRepository, PropertyRepository propertyRepository, RoomTypeRepository roomTypeRepository) {
         this.accommodationBookingRepository = accommodationBookingRepository;
         this.roomRepository = roomRepository;
+        this.propertyRepository = propertyRepository;
+        this.roomTypeRepository = roomTypeRepository;
     }
-
     
     private void createDummyBookings() {
         if (accommodationBookingRepository.count() == 0) {
@@ -255,5 +260,158 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .refund(accommodationBooking.getRefund())
                 .extraPay(accommodationBooking.getExtraPay())
                 .build();
+    }
+
+    @Override
+    public List<PropertyOptionDTO> getAvailableProperties() {
+        List<Property> properties = propertyRepository.findAll();
+        return properties.stream()
+                .map(property -> PropertyOptionDTO.builder()
+                        .propertyId(property.getPropertyId())
+                        .propertyName(property.getPropertyName())
+                        .address(property.getAddress())
+                        .type(property.getType())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<RoomTypeOptionDTO> getRoomTypesByProperty(String propertyId) {
+        List<RoomType> roomTypes = roomTypeRepository.findByPropertyPropertyId(propertyId);
+        return roomTypes.stream()
+                .map(roomType -> RoomTypeOptionDTO.builder()
+                        .roomTypeId(roomType.getRoomTypeId())
+                        .name(roomType.getName())
+                        .price(roomType.getPrice())
+                        .capacity(roomType.getCapacity())
+                        .facility(roomType.getFacility())
+                        .floor(roomType.getFloor())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<RoomOptionDTO> getAvailableRooms(String roomTypeId, LocalDate checkIn, LocalDate checkOut) {
+        List<Room> rooms = roomRepository.findByRoomTypeRoomTypeId(roomTypeId);
+        return rooms.stream()
+                .filter(room -> isRoomAvailable(room, checkIn, checkOut))
+                .map(room -> RoomOptionDTO.builder()
+                        .roomId(room.getRoomId())
+                        .name(room.getName())
+                        .availabilityStatus(room.getAvailabilityStatus())
+                        .price(room.getRoomType().getPrice())
+                        .roomTypeName(room.getRoomType().getName())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    private boolean isRoomAvailable(Room room, LocalDate checkIn, LocalDate checkOut) {
+        if (room.getAvailabilityStatus() == 0 || room.getActiveRoom() == 0) {
+            return false;
+        }
+        
+        // Check maintenance period
+        LocalDate maintenanceStart = room.getMaintenanceStart().toLocalDate();
+        LocalDate maintenanceEnd = room.getMaintenanceEnd().toLocalDate();
+        
+        if (datesOverlap(checkIn, checkOut, maintenanceStart, maintenanceEnd)) {
+            return false;
+        }
+        
+        if (room.getListAccommodationBooking() != null) {
+            for (AccommodationBooking booking : room.getListAccommodationBooking()) {
+
+                if (booking.getStatus() == 0) {
+                    continue;
+                }
+                
+                LocalDate bookingCheckIn = booking.getCheckInDate().toLocalDate();
+                LocalDate bookingCheckOut = booking.getCheckOutDate().toLocalDate();
+                
+                if (datesOverlap(checkIn, checkOut, bookingCheckIn, bookingCheckOut)) {
+                    return false;
+                }
+            }
+        }
+        
+        return true;
+    }
+
+    private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
+        return start1.isBefore(end2) && end1.isAfter(start2);
+    }
+
+    @Override
+    public AccommodationBookingResponseDTO createBooking(CreateAccommodationBookingRequestDTO dto) {
+        RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId()).get();
+        Room room = roomRepository.findById(dto.getRoomId()).get();
+
+        if (dto.getCheckIn().isAfter(dto.getCheckOut()) || dto.getCheckIn().isEqual(dto.getCheckOut())) {
+            throw new RuntimeException("Check-in date must be before check-out date");
+        }
+
+        if (dto.getCapacity() > roomType.getCapacity()) {
+            throw new RuntimeException("Requested capacity exceeds room type capacity");
+        }
+
+        int price = roomType.getPrice();
+        LocalDateTime checkIn = dto.getCheckIn().atTime(14, 0);
+        LocalDateTime checkOut = dto.getCheckOut().atTime(12, 0);
+
+        int extraPay = 0;
+        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays() + 1;
+
+        if (dto.getBreakfast() == true) {
+            extraPay += 50000*totalDays;
+        }
+
+        AccommodationBooking accommodationBooking = AccommodationBooking.builder()
+                .bookingId(generateBookingId(dto.getRoomId(), LocalDateTime.now()))
+                .checkInDate(checkIn)
+                .checkOutDate(checkOut)
+                .status(1)
+                .customerId(dto.getCustomerId())
+                .customerName(dto.getCustomerName())
+                .customerEmail(dto.getCustomerEmail())
+                .customerPhone(dto.getCustomerPhone())
+                .isBreakfast(dto.getBreakfast())
+                .refund(0)
+                .capacity(dto.getCapacity())
+                .room(roomRepository.findById(dto.getRoomId())
+                        .orElseThrow(() -> new RuntimeException("Room with ID " + dto.getRoomId() + " not found")))
+                .createdDate(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .extraPay(extraPay)
+                .totalDays(totalDays)
+                .totalPrice(totalDays * price + extraPay)
+                .build();
+        accommodationBookingRepository.save(accommodationBooking);
+        room.setAvailabilityStatus(0);
+
+        return convertToDto(accommodationBooking);
+    }
+
+    @Override
+    public CreateAccommodationBookingDetailDTO getRoomDetail(String roomId) {
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(() -> new RuntimeException("Room with ID " + roomId + " not found"));
+
+        return CreateAccommodationBookingDetailDTO.builder()
+                .roomId(room.getRoomId())
+                .propertyId(room.getRoomType().getProperty().getPropertyId())
+                .roomTypeId(room.getRoomType().getRoomTypeId())
+                .roomName(room.getName())
+                .build();
+    }
+
+    public String generateBookingId(String roomId, LocalDateTime createdDate) {
+        String roomPart1 = roomId.split("-")[2];
+        String roomPart2 = roomId.split("-")[3];
+        String datePart = createdDate.getYear() + "-" + String.format("%02d", createdDate.getMonthValue()) + "-" + String.format("%02d", createdDate.getDayOfMonth()) +
+                "-" + String.format("%02d", createdDate.getHour()) + ":" + String.format("%02d", createdDate.getMinute()) + ":" + String.format("%02d", createdDate.getSecond());
+
+        String result = "BOOK-" + roomPart1 + "-"  + roomPart2 + "-" + datePart;
+
+        return result;
     }
 }
