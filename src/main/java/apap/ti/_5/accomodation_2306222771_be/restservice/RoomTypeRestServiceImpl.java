@@ -59,6 +59,10 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
     public List<RoomTypeResponseDTO> addRoomTypesToProperty(String propertyId, AddRoomTypesToPropertyRequestDTO requestDTO) {
         Property property = propertyRepository.findById(propertyId)
             .orElseThrow(() -> new RuntimeException("Property with ID " + propertyId + " not found"));
+        
+        if (property.getActiveStatus() == 0) {
+            throw new RuntimeException("Property is not active");
+        }
 
         List<RoomTypeResponseDTO> createdRoomTypes = new ArrayList<>();
 

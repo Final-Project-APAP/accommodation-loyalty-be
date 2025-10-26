@@ -204,6 +204,11 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     @Override
     public PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO request) {
         Property existingProperty = propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
+
+        if (existingProperty.getActiveStatus() == 0) {
+            throw new RuntimeException("Property is not active");
+        }
+
         existingProperty.setPropertyName(request.getPropertyName());
         existingProperty.setAddress(request.getAddress());
         existingProperty.setDescription(request.getDescription());
@@ -233,6 +238,10 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
         Property property = propertyRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Property not found"));
+
+        if (property.getActiveStatus() == 0) {
+            throw new RuntimeException("Property is not active");
+        }
         
         if (property.getListRoomType() == null) {
             return null;
@@ -240,11 +249,14 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         
         for (RoomType roomType : property.getListRoomType()) {
             for (Room room : roomType.getListRoom()) {
+                room.setActiveRoom(0);
+                room.setAvailabilityStatus(0);
                 roomRepository.delete(room);
             }
             roomTypeRepository.delete(roomType);
+
         }
-        
+        property.setActiveStatus(0);
         propertyRepository.delete(property);
         return convertToDto(property);
     }

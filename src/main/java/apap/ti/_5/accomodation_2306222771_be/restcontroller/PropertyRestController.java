@@ -2,9 +2,11 @@ package apap.ti._5.accomodation_2306222771_be.restcontroller;
 
 import apap.ti._5.accomodation_2306222771_be.restdto.BaseResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.room.CreateRoomMaintenanceDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.AddRoomTypesToPropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restservice.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.room.RoomMaintenanceResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeResponseDTO;
 import jakarta.validation.Valid;
 
@@ -27,13 +29,16 @@ public class PropertyRestController {
     public static final String VIEW_PROPERTY = "/{id}";
     public static final String UPDATE_ROOM = "/updateroom/{propertyId}";
     public static final String UPDATE_ROOM_SUBMIT = "/updateroom";
+    public static final String ROOM_MAINTENANCE = "/maintenance/add";
 
     private final PropertyRestService propertyRestService;
     private final RoomTypeRestService roomTypeRestService;
+    private final RoomRestService roomRestService;
 
-    public PropertyRestController(PropertyRestService propertyRestService, RoomTypeRestService roomTypeRestService) {
+    public PropertyRestController(PropertyRestService propertyRestService, RoomTypeRestService roomTypeRestService, RoomRestService roomRestService) {
         this.propertyRestService = propertyRestService;
         this.roomTypeRestService = roomTypeRestService;
+        this.roomRestService = roomRestService;
     }
 
     @GetMapping()
@@ -235,6 +240,41 @@ public class PropertyRestController {
             baseResponseDTO.setData(createdRoomTypes);
             baseResponseDTO.setStatus(HttpStatus.CREATED.value());
             baseResponseDTO.setMessage("Room types added successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PostMapping(ROOM_MAINTENANCE)
+    public ResponseEntity<BaseResponseDTO<RoomMaintenanceResponseDTO>> addRoomMaintenance(@Valid @RequestBody CreateRoomMaintenanceDTO dto, BindingResult bindingResult) {
+        var baseResponseDTO = new BaseResponseDTO<RoomMaintenanceResponseDTO>();
+
+        if (bindingResult.hasErrors()) {
+            StringBuilder errorMessage = new StringBuilder("Validation failed: ");
+            for (FieldError error : bindingResult.getFieldErrors()) {
+                errorMessage.append(error.getField())
+                           .append(" - ")
+                           .append(error.getDefaultMessage())
+                           .append("; ");
+            }
+            
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessage.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        try {
+            RoomMaintenanceResponseDTO createdRoomMaintenance = roomRestService.createRoomMaintenance(dto);
+            
+            baseResponseDTO.setData(createdRoomMaintenance);
+            baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+            baseResponseDTO.setMessage("Room maintenance added successfully");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
         } catch (RuntimeException e) {

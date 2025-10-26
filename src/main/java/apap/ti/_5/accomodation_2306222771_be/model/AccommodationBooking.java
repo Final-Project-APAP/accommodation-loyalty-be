@@ -24,7 +24,7 @@ public class AccommodationBooking {
     @Column(name = "booking_id", nullable = false)
     private String bookingId;
 
-    @Column(name = "check_in_date", nullable = false, updatable = false)
+    @Column(name = "check_in_date", nullable = false)
     private LocalDateTime checkInDate;
 
     @Column(name = "check_out_date", nullable = false)

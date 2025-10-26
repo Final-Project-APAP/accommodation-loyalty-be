@@ -33,7 +33,7 @@ public class Room {
     @Column(name = "active_room", nullable = false)
     private int activeRoom;
 
-    @Column(name = "maintenance_start", nullable = false, updatable = false)
+    @Column(name = "maintenance_start", nullable = false)
     private LocalDateTime maintenanceStart;
 
     @Column(name = "maintenance_end", nullable = false)
