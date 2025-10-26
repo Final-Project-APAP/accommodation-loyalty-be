@@ -222,4 +222,38 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
         return bookings;
     }
+
+    @Override
+    public AccommodationBookingDetailResponseDTO getAccommodationBookingDetailByBookingId(String bookingId) {
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(bookingId)
+                .orElseThrow(() -> new RuntimeException("Accommodation Booking with ID " + bookingId + " not found"));
+
+        return convertToDetailDto(accommodationBooking);
+    }
+
+    AccommodationBookingDetailResponseDTO convertToDetailDto(AccommodationBooking accommodationBooking) {
+        if (accommodationBooking == null) {
+            return null;
+        }
+
+        return AccommodationBookingDetailResponseDTO.builder()
+                .bookingId(accommodationBooking.getBookingId())
+                .propertyName(getPropertyFromRoom(accommodationBooking.getRoom()).getPropertyName())
+                .roomName(accommodationBooking.getRoom().getName())
+                .checkInDate(accommodationBooking.getCheckInDate())
+                .checkOutDate(accommodationBooking.getCheckOutDate())
+                .totalDays(accommodationBooking.getTotalDays())
+                .totalPrice(accommodationBooking.getTotalPrice())
+                .bookingStatus(accommodationBooking.getStatus())
+                .customerName(accommodationBooking.getCustomerName())
+                .customerEmail(accommodationBooking.getCustomerEmail())
+                .customerPhone(accommodationBooking.getCustomerPhone())
+                .customerId(accommodationBooking.getCustomerId())
+                .createdAt(accommodationBooking.getCreatedDate())
+                .updatedAt(accommodationBooking.getUpdatedAt())
+                .isBreakfast(accommodationBooking.isBreakfast())
+                .refund(accommodationBooking.getRefund())
+                .extraPay(accommodationBooking.getExtraPay())
+                .build();
+    }
 }

@@ -17,6 +17,8 @@ import java.util.List;
 @RequestMapping("/api/bookings")
 public class AccommodationBookingRestController {
 
+    public static final String BOOKING_DETAIL = "/{id}";
+
     private final AccommodationBookingRestService accommodationBookingRestService;
 
     public AccommodationBookingRestController(AccommodationBookingRestService accommodationBookingRestService) {
@@ -50,5 +52,25 @@ public class AccommodationBookingRestController {
         baseResponseDTO.setMessage("Bookings retrieved successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
+    @GetMapping(BOOKING_DETAIL)
+    public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> getAccommodationBookingDetailById(@PathVariable String id) {
+        var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
+        
+        try {
+            AccommodationBookingDetailResponseDTO bookingDetail = accommodationBookingRestService.getAccommodationBookingDetailByBookingId(id);
+    
+            baseResponseDTO.setData(bookingDetail);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Booking detail retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
     }
 }
