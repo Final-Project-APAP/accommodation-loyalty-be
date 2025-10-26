@@ -3,8 +3,6 @@ package apap.ti._5.accomodation_2306222771_be.restservice;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
-import java.util.stream.Collectors;
 import jakarta.transaction.Transactional;
 
 import apap.ti._5.accomodation_2306222771_be.model.*;

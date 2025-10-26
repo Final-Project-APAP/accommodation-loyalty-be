@@ -2,15 +2,9 @@ package apap.ti._5.accomodation_2306222771_be.restcontroller;
 
 import apap.ti._5.accomodation_2306222771_be.restdto.BaseResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restservice.*;
-import jakarta.persistence.criteria.CriteriaBuilder.In;
-import jakarta.validation.Valid;
-import apap.ti._5.accomodation_2306222771_be.model.*;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;

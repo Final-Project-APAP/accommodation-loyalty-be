@@ -1,5 +1,6 @@
 package apap.ti._5.accomodation_2306222771_be.restservice;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,8 @@ import apap.ti._5.accomodation_2306222771_be.model.*;
 import apap.ti._5.accomodation_2306222771_be.repository.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeDetailResponseDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeWithRoomsResponseDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.room.RoomResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.CreatePropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.UpdatePropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.CreateRoomTypeRequestDTO;
@@ -108,16 +111,28 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     @Override
-    public List<PropertyResponseDTO> getPropertyById(String id) {
+    public PropertyDetailResponseDTO getPropertyById(String id) {
+        Property property = propertyRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Property not found"));
 
-        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findById(id).stream()
-            .map(this::convertToDto)
-            .collect(Collectors.toList()));
-        
-        if (properties.isEmpty()) {
-            return null;
-        }
-        return properties;
+        Property filteredProperty = Property.builder()
+                    .propertyId(property.getPropertyId())
+                    .propertyName(property.getPropertyName())
+                    .type(property.getType())
+                    .address(property.getAddress())
+                    .province(property.getProvince())
+                    .description(property.getDescription())
+                    .activeStatus(property.getActiveStatus())
+                    .totalRoom(property.getTotalRoom())
+                    .listRoomType(property.getListRoomType())
+                    .ownerName(property.getOwnerName())
+                    .ownerId(property.getOwnerId())
+                    .createdDate(property.getCreatedDate())
+                    .updatedDate(property.getUpdatedDate())
+                    .income(property.getIncome())
+                    .build();
+
+        return convertToDetailDto(filteredProperty);
     }
 
     @Override
@@ -262,19 +277,19 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     @Override
-    public PropertyDetailResponseDTO getPropertyDetailById(String propertyId) {
-            Property property = propertyRepository.findById(propertyId)
+    public PropertyDetailUpdateResponseDTO getPropertyDetailById(String propertyId) {
+        Property property = propertyRepository.findById(propertyId)
         .orElseThrow(() -> new RuntimeException("Property not found"));
-    
-    return PropertyDetailResponseDTO.builder()
-        .propertyId(property.getPropertyId())
-        .propertyName(property.getPropertyName())
-        .address(property.getAddress())
-        .description(property.getDescription())
-        .roomTypes(property.getListRoomType().stream()
-            .map(this::convertRoomTypeToDto)
-            .collect(Collectors.toList()))
-        .build();
+
+        return PropertyDetailUpdateResponseDTO.builder()
+            .propertyId(property.getPropertyId())
+            .propertyName(property.getPropertyName())
+            .address(property.getAddress())
+            .description(property.getDescription())
+            .roomTypes(property.getListRoomType().stream()
+                .map(this::convertRoomTypeToDto)
+                .collect(Collectors.toList()))
+            .build();
     }
 
     private RoomTypeDetailResponseDTO convertRoomTypeToDto(RoomType roomType) {
@@ -285,6 +300,26 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             .capacity(roomType.getCapacity())
             .price(roomType.getPrice())
             .facility(roomType.getFacility())
+            .build();
+    }
+
+    private RoomTypeWithRoomsResponseDTO convertRoomTypeWithRoomToDto(RoomType roomType) {
+        return RoomTypeWithRoomsResponseDTO.builder()
+            .roomTypeId(roomType.getRoomTypeId())
+            .name(roomType.getName())
+            .description(roomType.getDescription())
+            .price(roomType.getPrice())
+            .rooms(roomType.getListRoom().stream()
+                .map(this::convertRoomToDto)
+                .collect(Collectors.toList()))
+            .build();
+    }
+
+    private RoomResponseDTO convertRoomToDto(Room room) {
+        return RoomResponseDTO.builder()
+            .roomId(room.getRoomId())
+            .name(room.getName())
+            .status(room.getAvailabilityStatus())
             .build();
     }
 
@@ -359,5 +394,144 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         return propertyRepository.findPropertyBySearch(search).stream()
             .map(this::convertToDto)
             .collect(Collectors.toList());
+    }
+
+    @Override
+    public PropertyDetailResponseDTO getPropertyByIdAndRoomByDate(String id, LocalDate checkIn, LocalDate checkOut) {
+        Property property = propertyRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Property not found"));
+
+        if (checkIn != null && checkOut != null) {
+            // Validate dates
+            if (checkIn.isAfter(checkOut)) {
+                throw new RuntimeException("Check-in date must be before check-out date");
+            }
+            
+            if (checkIn.isBefore(LocalDate.now())) {
+                throw new RuntimeException("Check-in date must be in the future");
+            }
+
+            List<RoomType> availableRoomTypes = filterAvailableRoomsByDate(property.getListRoomType(), checkIn, checkOut);
+            
+            if (availableRoomTypes.isEmpty()) {
+                throw new RuntimeException("No available rooms for the selected dates");
+            }
+
+            Property filteredProperty = Property.builder()
+                    .propertyId(property.getPropertyId())
+                    .propertyName(property.getPropertyName())
+                    .type(property.getType())
+                    .address(property.getAddress())
+                    .province(property.getProvince())
+                    .description(property.getDescription())
+                    .activeStatus(property.getActiveStatus())
+                    .totalRoom(countAvailableRooms(availableRoomTypes))
+                    .listRoomType(availableRoomTypes)
+                    .ownerName(property.getOwnerName())
+                    .ownerId(property.getOwnerId())
+                    .createdDate(property.getCreatedDate())
+                    .updatedDate(property.getUpdatedDate())
+                    .income(property.getIncome())
+                    .build();
+
+            return convertToDetailDto(filteredProperty);
+        } else {
+            return convertToDetailDto(property);
+        }
+    }
+
+    private PropertyDetailResponseDTO convertToDetailDto(Property property) {
+        return PropertyDetailResponseDTO.builder()
+                .propertyId(property.getPropertyId())
+                .propertyName(property.getPropertyName())
+                .type(property.getType())
+                .address(property.getAddress())
+                .province(property.getProvince())
+                .description(property.getDescription())
+                .totalRoom(countAvailableRooms(property.getListRoomType()))
+                .type(property.getType())
+                .ownerName(property.getOwnerName())
+                .ownerId(property.getOwnerId())
+                .createdAt(property.getCreatedDate())
+                .updatedAt(property.getUpdatedDate())
+                .income(property.getIncome())
+                .roomTypes(property.getListRoomType().stream()
+                    .map(this::convertRoomTypeWithRoomToDto)
+                    .collect(Collectors.toList()))
+                .build();
+    }
+
+    private List<RoomType> filterAvailableRoomsByDate(List<RoomType> roomTypes, LocalDate checkIn, LocalDate checkOut) {
+        List<RoomType> availableRoomTypes = new ArrayList<>();
+        
+        for (RoomType roomType : roomTypes) {
+            List<Room> availableRooms = new ArrayList<>();
+            
+            for (Room room : roomType.getListRoom()) {
+                if (isRoomAvailable(room, checkIn, checkOut)) {
+                    availableRooms.add(room);
+                }
+            }
+            
+            if (!availableRooms.isEmpty()) {
+                RoomType filteredRoomType = RoomType.builder()
+                        .roomTypeId(roomType.getRoomTypeId())
+                        .name(roomType.getName())
+                        .price(roomType.getPrice())
+                        .description(roomType.getDescription())
+                        .capacity(roomType.getCapacity())
+                        .facility(roomType.getFacility())
+                        .floor(roomType.getFloor())
+                        .property(roomType.getProperty())
+                        .listRoom(availableRooms)
+                        .build();
+                
+                availableRoomTypes.add(filteredRoomType);
+            }
+        }
+        
+        return availableRoomTypes;
+    }
+
+    private boolean isRoomAvailable(Room room, LocalDate checkIn, LocalDate checkOut) {
+        if (room.getAvailabilityStatus() == 0 || room.getActiveRoom() == 0) {
+            return false;
+        }
+        
+        // Check maintenance period
+        LocalDate maintenanceStart = room.getMaintenanceStart().toLocalDate();
+        LocalDate maintenanceEnd = room.getMaintenanceEnd().toLocalDate();
+        
+        if (datesOverlap(checkIn, checkOut, maintenanceStart, maintenanceEnd)) {
+            return false;
+        }
+        
+        if (room.getListAccommodationBooking() != null) {
+            for (AccommodationBooking booking : room.getListAccommodationBooking()) {
+
+                if (booking.getStatus() == 0) {
+                    continue;
+                }
+                
+                LocalDate bookingCheckIn = booking.getCheckInDate().toLocalDate();
+                LocalDate bookingCheckOut = booking.getCheckOutDate().toLocalDate();
+                
+                if (datesOverlap(checkIn, checkOut, bookingCheckIn, bookingCheckOut)) {
+                    return false;
+                }
+            }
+        }
+        
+        return true;
+    }
+
+    private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
+        return start1.isBefore(end2) && end1.isAfter(start2);
+    }
+
+    private int countAvailableRooms(List<RoomType> roomTypes) {
+        return roomTypes.stream()
+                .mapToInt(roomType -> roomType.getListRoom().size())
+                .sum();
     }
 }

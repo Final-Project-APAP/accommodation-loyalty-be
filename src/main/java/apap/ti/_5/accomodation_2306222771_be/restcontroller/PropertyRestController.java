@@ -16,6 +16,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -80,21 +81,40 @@ public class PropertyRestController {
     }
     
     @GetMapping(VIEW_PROPERTY)
-    public ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> getPropertyById(
-            @PathVariable String id
+    public ResponseEntity<BaseResponseDTO<PropertyDetailResponseDTO>> getPropertyById(
+            @PathVariable String id,
+            @RequestParam(required = false) LocalDate checkInDate,
+            @RequestParam(required = false) LocalDate checkOutDate
     ) {
-        var baseResponseDTO = new BaseResponseDTO<List<PropertyResponseDTO>>();
-        List<PropertyResponseDTO> properties = propertyRestService.getPropertyById(id);
+        var baseResponseDTO = new BaseResponseDTO<PropertyDetailResponseDTO>();
+        try {
+            PropertyDetailResponseDTO properties;
+            
+            if (checkInDate != null && checkOutDate != null) {
+                properties = propertyRestService.getPropertyByIdAndRoomByDate(id, checkInDate, checkOutDate);
+            } else {
+                properties = propertyRestService.getPropertyById(id);
+            }
 
-        if (properties.isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            if (properties == null) {
+                baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+                baseResponseDTO.setMessage("Property not found or no available rooms");
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+            }
+
+            baseResponseDTO.setData(properties);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Property retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+            
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
-
-        baseResponseDTO.setData(properties);
-        baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setMessage("Property retrieved successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
     @PostMapping(CREATE_PROPERTY)
@@ -125,12 +145,12 @@ public class PropertyRestController {
     }
 
     @GetMapping(UPDATE_PROPERTY_DETAIL)
-    public ResponseEntity<BaseResponseDTO<PropertyDetailResponseDTO>> updateProperty(@PathVariable String id) {
-        var baseResponseDTO = new BaseResponseDTO<PropertyDetailResponseDTO>();
+    public ResponseEntity<BaseResponseDTO<PropertyDetailUpdateResponseDTO>> updateProperty(@PathVariable String id) {
+        var baseResponseDTO = new BaseResponseDTO<PropertyDetailUpdateResponseDTO>();
 
         try {
-            PropertyDetailResponseDTO propertyDetail = propertyRestService.getPropertyDetailById(id);
-            
+            PropertyDetailUpdateResponseDTO propertyDetail = propertyRestService.getPropertyDetailById(id);
+
             baseResponseDTO.setData(propertyDetail);
             baseResponseDTO.setStatus(HttpStatus.OK.value());
             baseResponseDTO.setMessage("Property detail retrieved successfully");

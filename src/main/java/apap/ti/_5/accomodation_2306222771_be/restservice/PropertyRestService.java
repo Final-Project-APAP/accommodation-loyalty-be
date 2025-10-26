@@ -3,6 +3,7 @@ package apap.ti._5.accomodation_2306222771_be.restservice;
 
 import java.util.List;
 import java.util.UUID;
+import java.time.LocalDate;
 
 import apap.ti._5.accomodation_2306222771_be.model.Property;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
@@ -21,7 +22,7 @@ public interface PropertyRestService {
 
     List<PropertyResponseDTO> getPropertyByTypeAndActiveStatus(int type, int activeStatus);
 
-    List<PropertyResponseDTO> getPropertyById(String id);
+    PropertyDetailResponseDTO getPropertyById(String id);
 
     PropertyResponseDTO createPropertyWithRoomType(CreatePropertyRequestDTO createPropertyRequestDTO);
 
@@ -35,9 +36,11 @@ public interface PropertyRestService {
 
     PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO updatePropertyRequestDTO);
 
-    PropertyDetailResponseDTO getPropertyDetailById(String propertyId);
+    PropertyDetailUpdateResponseDTO getPropertyDetailById(String propertyId);
 
     PropertyResponseDTO deletePropertyById(String id);
 
     List<PropertyResponseDTO> getPropertyBySearch(String search);
+
+    PropertyDetailResponseDTO getPropertyByIdAndRoomByDate(String id, LocalDate checkIn, LocalDate checkOut);
 }
