@@ -354,6 +354,10 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             throw new RuntimeException("Requested capacity exceeds room type capacity");
         }
 
+        if (room.getAvailabilityStatus() == 0) {
+            throw new RuntimeException("Room with ID " + dto.getRoomId() + " is not available");
+        }
+
         int price = roomType.getPrice();
         LocalDateTime checkIn = dto.getCheckIn().atTime(14, 0);
         LocalDateTime checkOut = dto.getCheckOut().atTime(12, 0);
@@ -385,8 +389,8 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .totalDays(totalDays)
                 .totalPrice(totalDays * price + extraPay)
                 .build();
-        accommodationBookingRepository.save(accommodationBooking);
         room.setAvailabilityStatus(0);
+        accommodationBookingRepository.save(accommodationBooking);
 
         return convertToDto(accommodationBooking);
     }
@@ -413,5 +417,72 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         String result = "BOOK-" + roomPart1 + "-"  + roomPart2 + "-" + datePart;
 
         return result;
+    }
+
+    @Override
+    public AccommodationBookingDetailResponseDTO updateAccommodationBooking(UpdateAccommodationBookingRequestDTO dto) {
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingId()).get();
+
+        if (accommodationBooking == null) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " not found");
+        }
+
+        if (accommodationBooking.getRefund() != 0 || accommodationBooking.getExtraPay() != 0) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " cannot be updated because it has refund or extra pay");
+        }
+        
+        RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId()).get();
+        Room newRoom = roomRepository.findById(dto.getRoomId()).get();
+
+        if (newRoom.getAvailabilityStatus() == 0) {
+            throw new RuntimeException("Room with ID " + dto.getRoomId() + " is not available");
+        }
+
+        if (dto.getCheckIn().isAfter(dto.getCheckOut()) || dto.getCheckIn().isEqual(dto.getCheckOut())) {
+            throw new RuntimeException("Check-in date must be before check-out date");
+        }
+
+        if (dto.getCapacity() > roomType.getCapacity()) {
+            throw new RuntimeException("Requested capacity exceeds room type capacity");
+        }
+
+        Room oldRoom = roomRepository.findById(accommodationBooking.getRoom().getRoomId()).get();
+        oldRoom.setAvailabilityStatus(1);
+        roomRepository.save(oldRoom);
+
+        newRoom.setAvailabilityStatus(0);
+        roomRepository.save(newRoom);
+
+        int price = roomType.getPrice();
+        LocalDateTime checkIn = dto.getCheckIn().atTime(14, 0);
+        LocalDateTime checkOut = dto.getCheckOut().atTime(12, 0);
+
+        int extraPay = 0;
+        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays() + 1;
+
+        if (dto.getBreakfast() == true) {
+            extraPay += 50000*totalDays;
+        }
+
+        accommodationBooking.setBookingId(dto.getBookingId());
+        accommodationBooking.setCheckInDate(checkIn);
+        accommodationBooking.setCheckOutDate(checkOut);
+        accommodationBooking.setStatus(1);
+        accommodationBooking.setCustomerId(dto.getCustomerId());
+        accommodationBooking.setCustomerName(dto.getCustomerName());
+        accommodationBooking.setCustomerEmail(dto.getCustomerEmail());
+        accommodationBooking.setCustomerPhone(dto.getCustomerPhone());
+        accommodationBooking.setBreakfast(dto.getBreakfast());
+        accommodationBooking.setRefund(0);
+        accommodationBooking.setCapacity(dto.getCapacity());
+        accommodationBooking.setRoom(newRoom);
+        accommodationBooking.setUpdatedAt(LocalDateTime.now());
+        accommodationBooking.setExtraPay(extraPay);
+        accommodationBooking.setTotalDays(totalDays);
+        accommodationBooking.setTotalPrice(totalDays * price + extraPay);
+
+        accommodationBookingRepository.save(accommodationBooking);
+
+        return convertToDetailDto(accommodationBooking);
     }
 }

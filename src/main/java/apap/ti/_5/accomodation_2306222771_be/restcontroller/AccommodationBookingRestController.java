@@ -1,7 +1,7 @@
 package apap.ti._5.accomodation_2306222771_be.restcontroller;
 
 import apap.ti._5.accomodation_2306222771_be.restdto.BaseResponseDTO;
-import apap.ti._5.accomodation_2306222771_be.restdto.request.accommodationbooking.CreateAccommodationBookingRequestDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.request.accommodationbooking.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.accomodationbooking.*;
 import apap.ti._5.accomodation_2306222771_be.restservice.*;
 import jakarta.validation.Valid;
@@ -21,6 +21,8 @@ public class AccommodationBookingRestController {
     public static final String BOOKING_DETAIL = "/{id}";
     public static final String BOOKING_CREATE = "/create";
     public static final String BOOKING_CREATE_ID = "/create/{id}";
+    public static final String BOOKING_UPDATE_DETAIL = "/update/{id}";
+    public static final String BOOKING_UPDATE = "/update";
 
     private final AccommodationBookingRestService accommodationBookingRestService;
 
@@ -97,7 +99,6 @@ public class AccommodationBookingRestController {
         }
     }
 
-    // GET: Dapatkan room types berdasarkan property
     @GetMapping("/roomtypes/{propertyId}")
     public ResponseEntity<BaseResponseDTO<List<RoomTypeOptionDTO>>> getRoomTypesByProperty(@PathVariable String propertyId) {
         var baseResponseDTO = new BaseResponseDTO<List<RoomTypeOptionDTO>>();
@@ -118,7 +119,6 @@ public class AccommodationBookingRestController {
         }
     }
 
-    // GET: Dapatkan available rooms berdasarkan room type dan tanggal
     @GetMapping("/rooms/{roomTypeId}")
     public ResponseEntity<BaseResponseDTO<List<RoomOptionDTO>>> getAvailableRooms(
             @PathVariable String roomTypeId,
@@ -143,7 +143,6 @@ public class AccommodationBookingRestController {
         }
     }
 
-    // POST: Create booking
     @PostMapping(BOOKING_CREATE)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingResponseDTO>> createBooking(
             @Valid @RequestBody CreateAccommodationBookingRequestDTO dto) {
@@ -176,6 +175,47 @@ public class AccommodationBookingRestController {
             baseResponseDTO.setData(booking);
             baseResponseDTO.setStatus(HttpStatus.OK.value());
             baseResponseDTO.setMessage("Booking retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping(BOOKING_UPDATE_DETAIL)
+    public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> getAccommodationBookingDetailUpdate(@PathVariable String id) {
+        var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
+
+        try {
+            AccommodationBookingDetailResponseDTO bookingDetail = accommodationBookingRestService.getAccommodationBookingDetailByBookingId(id);
+    
+            baseResponseDTO.setData(bookingDetail);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Booking detail retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PutMapping(BOOKING_UPDATE)
+    public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> updateAccommodationBooking(
+            @Valid @RequestBody UpdateAccommodationBookingRequestDTO dto) {
+        var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
+        
+        try {
+            AccommodationBookingDetailResponseDTO updatedBooking = accommodationBookingRestService.updateAccommodationBooking(dto);
+            
+            baseResponseDTO.setData(updatedBooking);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Booking updated successfully");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
         } catch (RuntimeException e) {

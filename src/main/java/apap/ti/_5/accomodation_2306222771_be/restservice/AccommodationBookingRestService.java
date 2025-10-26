@@ -32,4 +32,6 @@ public interface AccommodationBookingRestService {
     AccommodationBookingResponseDTO createBooking(CreateAccommodationBookingRequestDTO dto);
 
     CreateAccommodationBookingDetailDTO getRoomDetail(String roomId);
+
+    AccommodationBookingDetailResponseDTO updateAccommodationBooking(UpdateAccommodationBookingRequestDTO dto);
 }
