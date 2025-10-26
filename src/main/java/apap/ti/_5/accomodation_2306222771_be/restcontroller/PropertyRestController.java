@@ -44,14 +44,15 @@ public class PropertyRestController {
     @GetMapping()
     public ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> getAllProperties(
             @RequestParam(required = false) Integer type,
-            @RequestParam(required = false) Integer activeStatus
+            @RequestParam(required = false) Integer activeStatus,
+            @RequestParam(required = false) String search
         ) {
 
         var baseResponseDTO = new BaseResponseDTO<List<PropertyResponseDTO>>();
 
         List<PropertyResponseDTO> properties;
 
-        if (type != null && activeStatus != null) {
+        if (type != null && activeStatus != null && search != null) {
             properties = propertyRestService.getPropertyByTypeAndActiveStatus(type, activeStatus);
         }
 
@@ -61,6 +62,10 @@ public class PropertyRestController {
 
         else if (activeStatus != null) {
             properties = propertyRestService.getPropertyByStatus(activeStatus);
+        }
+
+        else if (search != null) {
+            properties = propertyRestService.getPropertyBySearch(search);
         }
 
         else {

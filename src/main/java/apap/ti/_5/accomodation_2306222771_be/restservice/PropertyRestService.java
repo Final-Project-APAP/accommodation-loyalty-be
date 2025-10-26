@@ -38,4 +38,6 @@ public interface PropertyRestService {
     PropertyDetailResponseDTO getPropertyDetailById(String propertyId);
 
     PropertyResponseDTO deletePropertyById(String id);
+
+    List<PropertyResponseDTO> getPropertyBySearch(String search);
 }

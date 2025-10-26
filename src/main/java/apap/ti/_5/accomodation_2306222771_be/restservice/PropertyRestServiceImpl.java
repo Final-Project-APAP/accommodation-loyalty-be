@@ -353,4 +353,11 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         
         return activeBookingsCount > 0;
     }
+
+    @Override
+    public List<PropertyResponseDTO> getPropertyBySearch(String search) {
+        return propertyRepository.findPropertyBySearch(search).stream()
+            .map(this::convertToDto)
+            .collect(Collectors.toList());
+    }
 }

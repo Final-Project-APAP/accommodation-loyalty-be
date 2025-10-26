@@ -1,6 +1,8 @@
 package apap.ti._5.accomodation_2306222771_be.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import apap.ti._5.accomodation_2306222771_be.model.Property;
 
@@ -20,4 +22,9 @@ public interface PropertyRepository extends JpaRepository<Property, String> {
     List<Property> findByType(int type);
 
     List<Property> findByActiveStatus(int activeStatus);
+
+    @Query("SELECT u FROM Property u WHERE " +
+           "LOWER(u.propertyName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+           "LOWER(u.propertyId) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
+    List<Property> findPropertyBySearch(@Param("searchTerm") String searchTerm);
 }
