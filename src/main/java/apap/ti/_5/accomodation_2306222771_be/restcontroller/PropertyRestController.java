@@ -164,7 +164,7 @@ public class PropertyRestController {
         }
     }
 
-    @PostMapping(UPDATE_PROPERTY)
+    @PutMapping(UPDATE_PROPERTY)
     public ResponseEntity<BaseResponseDTO<PropertyResponseDTO>> updateProperty(@Valid @RequestBody UpdatePropertyRequestDTO dto, BindingResult bindingResult) {
         var baseResponseDTO = new BaseResponseDTO<PropertyResponseDTO>();
 

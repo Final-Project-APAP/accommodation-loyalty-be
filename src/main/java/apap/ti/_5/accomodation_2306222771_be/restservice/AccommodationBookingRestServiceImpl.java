@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import apap.ti._5.accomodation_2306222771_be.model.*;
@@ -28,134 +27,9 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         this.propertyRepository = propertyRepository;
         this.roomTypeRepository = roomTypeRepository;
     }
-    
-    private void createDummyBookings() {
-        if (accommodationBookingRepository.count() == 0) {
-            // Get rooms for bookings
-            List<Room> rooms = roomRepository.findAll();
-            
-            if (!rooms.isEmpty()) {
-                // Booking 1 - Active booking
-                AccommodationBooking booking1 = AccommodationBooking.builder()
-                        .bookingId("BK-2025-001")
-                        .checkInDate(LocalDateTime.of(2025, 10, 28, 14, 0)) // Check-in tomorrow
-                        .checkOutDate(LocalDateTime.of(2025, 10, 30, 12, 0)) // Check-out in 3 days
-                        .totalDays(2)
-                        .totalPrice(1000000) // 2 days * 500k
-                        .status(1) // 1 = Active/Confirmed
-                        .customerId(UUID.randomUUID())
-                        .customerName("John Doe")
-                        .customerEmail("john.doe@email.com")
-                        .customerPhone("081234567890")
-                        .isBreakfast(true)
-                        .refund(0)
-                        .extraPay(0)
-                        .capacity(2)
-                        .room(rooms.get(0)) // First available room
-                        .createdDate(LocalDateTime.now().minusDays(1))
-                        .updatedAt(LocalDateTime.now())
-                        .build();
-
-                // Booking 2 - Completed booking
-                AccommodationBooking booking2 = AccommodationBooking.builder()
-                        .bookingId("BK-2025-002")
-                        .checkInDate(LocalDateTime.of(2025, 10, 20, 14, 0)) // Past check-in
-                        .checkOutDate(LocalDateTime.of(2025, 10, 22, 12, 0)) // Past check-out
-                        .totalDays(2)
-                        .totalPrice(1500000) // 2 days * 750k (Deluxe room)
-                        .status(2) // 2 = Completed
-                        .customerId(UUID.randomUUID())
-                        .customerName("Jane Smith")
-                        .customerEmail("jane.smith@email.com")
-                        .customerPhone("081298765432")
-                        .isBreakfast(false)
-                        .refund(0)
-                        .extraPay(50000) // Extra service
-                        .capacity(3)
-                        .room(rooms.size() > 1 ? rooms.get(1) : rooms.get(0))
-                        .createdDate(LocalDateTime.now().minusDays(10))
-                        .updatedAt(LocalDateTime.now().minusDays(5))
-                        .build();
-
-                // Booking 3 - Cancelled booking
-                AccommodationBooking booking3 = AccommodationBooking.builder()
-                        .bookingId("BK-2025-003")
-                        .checkInDate(LocalDateTime.of(2025, 11, 1, 14, 0)) // Future check-in
-                        .checkOutDate(LocalDateTime.of(2025, 11, 3, 12, 0)) // Future check-out
-                        .totalDays(2)
-                        .totalPrice(1000000)
-                        .status(0) // 0 = Cancelled
-                        .customerId(UUID.randomUUID())
-                        .customerName("Bob Johnson")
-                        .customerEmail("bob.johnson@email.com")
-                        .customerPhone("081387654321")
-                        .isBreakfast(true)
-                        .refund(800000) // Partial refund
-                        .extraPay(0)
-                        .capacity(2)
-                        .room(rooms.size() > 2 ? rooms.get(2) : rooms.get(0))
-                        .createdDate(LocalDateTime.now().minusDays(5))
-                        .updatedAt(LocalDateTime.now().minusDays(2))
-                        .build();
-
-                // Booking 4 - Another active booking
-                AccommodationBooking booking4 = AccommodationBooking.builder()
-                        .bookingId("BK-2025-004")
-                        .checkInDate(LocalDateTime.of(2025, 11, 5, 14, 0)) // Future booking
-                        .checkOutDate(LocalDateTime.of(2025, 11, 8, 12, 0))
-                        .totalDays(3)
-                        .totalPrice(3750000) // 3 days * 1.25M (Villa rate)
-                        .status(1) // 1 = Active/Confirmed
-                        .customerId(UUID.randomUUID())
-                        .customerName("Alice Brown")
-                        .customerEmail("alice.brown@email.com")
-                        .customerPhone("081456789012")
-                        .isBreakfast(true)
-                        .refund(0)
-                        .extraPay(200000) // Spa service
-                        .capacity(4)
-                        .room(rooms.size() > 3 ? rooms.get(3) : rooms.get(0))
-                        .createdDate(LocalDateTime.now().minusDays(3))
-                        .updatedAt(LocalDateTime.now().minusDays(1))
-                        .build();
-
-                // Booking 5 - Checked-in booking
-                AccommodationBooking booking5 = AccommodationBooking.builder()
-                        .bookingId("BK-2025-005")
-                        .checkInDate(LocalDateTime.of(2025, 10, 26, 14, 0)) // Yesterday (checked in)
-                        .checkOutDate(LocalDateTime.of(2025, 10, 29, 12, 0)) // Tomorrow
-                        .totalDays(3)
-                        .totalPrice(2250000) // 3 days * 750k
-                        .status(3) // 3 = Checked-in
-                        .customerId(UUID.randomUUID())
-                        .customerName("Charlie Wilson")
-                        .customerEmail("charlie.wilson@email.com")
-                        .customerPhone("081567890123")
-                        .isBreakfast(true)
-                        .refund(0)
-                        .extraPay(100000) // Room service
-                        .capacity(2)
-                        .room(rooms.size() > 4 ? rooms.get(4) : rooms.get(0))
-                        .createdDate(LocalDateTime.now().minusDays(7))
-                        .updatedAt(LocalDateTime.now())
-                        .build();
-
-                accommodationBookingRepository.save(booking1);
-                accommodationBookingRepository.save(booking2);
-                accommodationBookingRepository.save(booking3);
-                accommodationBookingRepository.save(booking4);
-                accommodationBookingRepository.save(booking5);
-
-                System.out.println("Dummy accommodation bookings created successfully!");
-            } else {
-                System.out.println("No rooms available. Please create properties and room types first.");
-            }
-        }
-    }
 
     @Override
     public List<AccommodationBookingResponseDTO> getAllAccommodationBooking() {
-        createDummyBookings();
         List<AccommodationBookingResponseDTO> bookings = new ArrayList<>();
         for (AccommodationBooking accommodationBooking : accommodationBookingRepository.findAll()) {
             bookings.add(convertToDto(accommodationBooking));
@@ -362,18 +236,18 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         LocalDateTime checkIn = dto.getCheckIn().atTime(14, 0);
         LocalDateTime checkOut = dto.getCheckOut().atTime(12, 0);
 
-        int extraPay = 0;
+        int breakfastPay = 0;
         int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays() + 1;
 
         if (dto.getBreakfast() == true) {
-            extraPay += 50000*totalDays;
+            breakfastPay += 50000*totalDays;
         }
 
         AccommodationBooking accommodationBooking = AccommodationBooking.builder()
                 .bookingId(generateBookingId(dto.getRoomId(), LocalDateTime.now()))
                 .checkInDate(checkIn)
                 .checkOutDate(checkOut)
-                .status(1)
+                .status(0)
                 .customerId(dto.getCustomerId())
                 .customerName(dto.getCustomerName())
                 .customerEmail(dto.getCustomerEmail())
@@ -385,9 +259,9 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                         .orElseThrow(() -> new RuntimeException("Room with ID " + dto.getRoomId() + " not found")))
                 .createdDate(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
-                .extraPay(extraPay)
+                .extraPay(0)
                 .totalDays(totalDays)
-                .totalPrice(totalDays * price + extraPay)
+                .totalPrice(totalDays * price + breakfastPay)
                 .build();
         room.setAvailabilityStatus(0);
         accommodationBookingRepository.save(accommodationBooking);
@@ -427,6 +301,10 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " not found");
         }
 
+        if (accommodationBooking.getStatus() != 0 && accommodationBooking.getStatus() != 1) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " cannot be updated because its status is not pending or confirmed");
+        }
+
         if (accommodationBooking.getRefund() != 0 || accommodationBooking.getExtraPay() != 0) {
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " cannot be updated because it has refund or extra pay");
         }
@@ -447,42 +325,200 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         }
 
         Room oldRoom = roomRepository.findById(accommodationBooking.getRoom().getRoomId()).get();
-        oldRoom.setAvailabilityStatus(1);
-        roomRepository.save(oldRoom);
+        if (!oldRoom.getRoomId().equals(newRoom.getRoomId())) {
+            // Different room - update availability
+            oldRoom.setAvailabilityStatus(1);
+            roomRepository.save(oldRoom);
 
-        newRoom.setAvailabilityStatus(0);
-        roomRepository.save(newRoom);
+            newRoom.setAvailabilityStatus(0);
+            roomRepository.save(newRoom);
+        }
 
         int price = roomType.getPrice();
         LocalDateTime checkIn = dto.getCheckIn().atTime(14, 0);
         LocalDateTime checkOut = dto.getCheckOut().atTime(12, 0);
 
+        int breakfastPay = 0;
         int extraPay = 0;
+        int refund = 0;
         int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays() + 1;
+        int status = accommodationBooking.getStatus();
 
         if (dto.getBreakfast() == true) {
-            extraPay += 50000*totalDays;
+            breakfastPay += 50000*totalDays;
+        }
+
+        if (accommodationBooking.getStatus() == 1) {
+            int newTotalPrice = totalDays * price + breakfastPay;
+            int oldTotalPrice = accommodationBooking.getTotalPrice();
+            
+            if (newTotalPrice > oldTotalPrice) {
+                // Harga naik → butuh extra payment
+                extraPay = newTotalPrice - oldTotalPrice;
+                status = 0; // Kembali ke waiting payment
+            } 
+            else if (newTotalPrice < oldTotalPrice) {
+                // Harga turun → ada refund
+                refund = oldTotalPrice - newTotalPrice;
+                status = 3; // Request refund
+            }
+            // Jika sama, tidak ada perubahan
         }
 
         accommodationBooking.setBookingId(dto.getBookingId());
         accommodationBooking.setCheckInDate(checkIn);
         accommodationBooking.setCheckOutDate(checkOut);
-        accommodationBooking.setStatus(1);
+        accommodationBooking.setStatus(status);
         accommodationBooking.setCustomerId(dto.getCustomerId());
         accommodationBooking.setCustomerName(dto.getCustomerName());
         accommodationBooking.setCustomerEmail(dto.getCustomerEmail());
         accommodationBooking.setCustomerPhone(dto.getCustomerPhone());
         accommodationBooking.setBreakfast(dto.getBreakfast());
-        accommodationBooking.setRefund(0);
+        accommodationBooking.setRefund(refund);
         accommodationBooking.setCapacity(dto.getCapacity());
         accommodationBooking.setRoom(newRoom);
         accommodationBooking.setUpdatedAt(LocalDateTime.now());
         accommodationBooking.setExtraPay(extraPay);
         accommodationBooking.setTotalDays(totalDays);
-        accommodationBooking.setTotalPrice(totalDays * price + extraPay);
+        accommodationBooking.setTotalPrice(totalDays * price + breakfastPay);
 
         accommodationBookingRepository.save(accommodationBooking);
 
+        return convertToDetailDto(accommodationBooking);
+    }
+
+    @Override
+    public AccommodationBookingDetailResponseDTO payAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+
+        if (accommodationBooking == null) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
+        }
+
+        int income = 0;
+
+        if (accommodationBooking.getExtraPay() > 0) { //kalo udah bayar sebelumnya, update, mau bayar lagi cm bayar extra pay
+            income += accommodationBooking.getExtraPay();
+        } 
+
+        else {
+            income += accommodationBooking.getTotalPrice(); //kalo belom pernah bayar
+        }
+
+        Property property = getPropertyFromRoom(accommodationBooking.getRoom());
+        int propertyIncome = property.getIncome();
+        property.setIncome(propertyIncome + income);
+        accommodationBooking.setStatus(1);
+        accommodationBooking.setExtraPay(0);
+        accommodationBooking.setUpdatedAt(LocalDateTime.now());
+        accommodationBookingRepository.save(accommodationBooking);
+        propertyRepository.save(property);
+        return convertToDetailDto(accommodationBooking);
+    }
+
+    @Override
+    public AccommodationBookingDetailResponseDTO cancelAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+
+        if (accommodationBooking == null) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
+        }
+
+        Room room = accommodationBooking.getRoom();
+        room.setAvailabilityStatus(1); // Free up the room
+        roomRepository.save(room);
+
+        Property property = getPropertyFromRoom(accommodationBooking.getRoom());
+        int propertyIncome = property.getIncome();
+
+        // property.setIncome(propertyIncome + accommodationBooking.getExtraPay() - (accommodationBooking.getTotalPrice() + accommodationBooking.getRefund()));
+        if (accommodationBooking.getStatus() == 0 && accommodationBooking.getExtraPay() > 0) { //kalo cancel dari waiting payment tapi ada extra pay
+            property.setIncome(propertyIncome + accommodationBooking.getExtraPay() - accommodationBooking.getTotalPrice());
+        }
+
+        else {
+            property.setIncome(propertyIncome + accommodationBooking.getExtraPay() - (accommodationBooking.getTotalPrice() + accommodationBooking.getRefund())); //kalo cancel dari waiting payment, refund, atau paid
+        }
+
+        accommodationBooking.setStatus(2);
+        accommodationBooking.setExtraPay(0);
+        accommodationBooking.setRefund(0);
+        accommodationBooking.setUpdatedAt(LocalDateTime.now());
+
+        accommodationBookingRepository.save(accommodationBooking);
+        propertyRepository.save(property);
+        return convertToDetailDto(accommodationBooking);
+    }
+
+    @Override
+    public AccommodationBookingDetailResponseDTO refundAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+
+        if (accommodationBooking == null) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime checkInDate = accommodationBooking.getCheckInDate();
+        if (now.equals(checkInDate) || now.isAfter(checkInDate)) { //kalo udah checkInDate
+            accommodationBooking.setStatus(4);
+        } 
+
+        else {
+            accommodationBooking.setStatus(1); //kalo belom checkInDate
+        }
+
+        accommodationBooking.setUpdatedAt(LocalDateTime.now());
+
+        Property property = getPropertyFromRoom(accommodationBooking.getRoom());
+        int propertyIncome = property.getIncome();
+
+        property.setIncome(propertyIncome - accommodationBooking.getRefund());
+        accommodationBooking.setRefund(0);
+        accommodationBookingRepository.save(accommodationBooking);
+        propertyRepository.save(property);
+        return convertToDetailDto(accommodationBooking);
+    }
+
+    @Override
+    public AccommodationBookingDetailResponseDTO checkPaymentAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+
+        if (accommodationBooking == null) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime checkInDate = accommodationBooking.getCheckInDate();
+        
+        switch (accommodationBooking.getStatus()) {
+            case 0: // Waiting for Payment
+                if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
+                    return cancelAccommodationBooking(dto);
+                }
+                break;
+                
+            case 1: // Payment Confirmed
+                if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
+                    accommodationBooking.setStatus(4); // Done
+                    accommodationBooking.setUpdatedAt(LocalDateTime.now());
+                    accommodationBookingRepository.save(accommodationBooking);
+                    return convertToDetailDto(accommodationBooking);
+                }
+                break;
+                
+            case 2: // Cancelled
+                break;
+                
+            case 3: // Request Refund
+                return refundAccommodationBooking(dto);
+                
+            case 4: // Done
+                break;
+                
+            default:
+                throw new RuntimeException("Invalid booking status");
+        }
+        
         return convertToDetailDto(accommodationBooking);
     }
 }
