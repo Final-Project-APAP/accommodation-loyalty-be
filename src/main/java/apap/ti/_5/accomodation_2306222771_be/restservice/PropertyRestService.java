@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import apap.ti._5.accomodation_2306222771_be.model.Property;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.province.*;
 
 public interface PropertyRestService {
     List<PropertyResponseDTO> getAllProperty();
@@ -43,4 +44,8 @@ public interface PropertyRestService {
     List<PropertyResponseDTO> getPropertyBySearch(String search);
 
     PropertyDetailResponseDTO getPropertyByIdAndRoomByDate(String id, LocalDate checkIn, LocalDate checkOut);
+
+    List<ProvinceResponseDTO> getAllProvinces();
+
+    String getProvinceNameByCode(String code);
 }

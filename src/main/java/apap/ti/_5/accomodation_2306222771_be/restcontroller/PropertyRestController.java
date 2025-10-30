@@ -6,6 +6,7 @@ import apap.ti._5.accomodation_2306222771_be.restdto.request.room.CreateRoomMain
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.AddRoomTypesToPropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restservice.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.province.ProvinceResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.room.RoomMaintenanceResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeResponseDTO;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ public class PropertyRestController {
     public static final String UPDATE_ROOM = "/updateroom/{propertyId}";
     public static final String UPDATE_ROOM_SUBMIT = "/updateroom";
     public static final String ROOM_MAINTENANCE = "/maintenance/add";
+    public static final String PROVINCES = "/provinces";
 
     private final PropertyRestService propertyRestService;
     private final RoomTypeRestService roomTypeRestService;
@@ -307,6 +309,27 @@ public class PropertyRestController {
             baseResponseDTO.setMessage(e.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping(PROVINCES)
+    public ResponseEntity<BaseResponseDTO<List<ProvinceResponseDTO>>> getAllProvinces() {
+        var baseResponseDTO = new BaseResponseDTO<List<ProvinceResponseDTO>>();
+        
+        try {
+            List<ProvinceResponseDTO> provinces = propertyRestService.getAllProvinces();
+            
+            baseResponseDTO.setData(provinces);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Provinces retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+            
+        } catch (Exception e) {
+            baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+            baseResponseDTO.setMessage("Error retrieving provinces: " + e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 }

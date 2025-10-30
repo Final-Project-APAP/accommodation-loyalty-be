@@ -17,22 +17,29 @@ import apap.ti._5.accomodation_2306222771_be.restdto.request.property.CreateProp
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.UpdatePropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.CreateRoomTypeRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.UpdateRoomTypeRequestDTO;
+import apap.ti._5.accomodation_2306222771_be.restdto.response.province.*;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.cache.annotation.Cacheable;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 public class PropertyRestServiceImpl implements PropertyRestService {
 
     private final PropertyRepository propertyRepository;
     private final RoomTypeRepository roomTypeRepository;
     private final RoomRepository roomRepository;
     private final AccommodationBookingRepository accommodationBookingRepository;
+    private final WebClient.Builder webClientBuilder;
 
-    public PropertyRestServiceImpl(PropertyRepository propertyRepository, RoomTypeRepository roomTypeRepository, RoomRepository roomRepository, AccommodationBookingRepository accommodationBookingRepository) {
+    public PropertyRestServiceImpl(PropertyRepository propertyRepository, RoomTypeRepository roomTypeRepository, RoomRepository roomRepository, AccommodationBookingRepository accommodationBookingRepository, WebClient.Builder webClientBuilder) {
         this.propertyRepository = propertyRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.roomRepository = roomRepository;
         this.accommodationBookingRepository = accommodationBookingRepository;
+        this.webClientBuilder = webClientBuilder;
     }
 
     int counter = 1;
@@ -533,5 +540,131 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         return roomTypes.stream()
                 .mapToInt(roomType -> roomType.getListRoom().size())
                 .sum();
+    }
+
+    @Override
+    @Cacheable(value = "provinces", unless = "#result == null || #result.isEmpty()")
+    public List<ProvinceResponseDTO> getAllProvinces() {
+        log.info("Fetching provinces from external API");
+        
+        try {
+            WebClient webClient = webClientBuilder.build();
+            
+            // ✅ Direct call ke wilayah.id API, return simple format
+            String response = webClient
+                    .get()
+                    .uri("https://wilayah.id/api/provinces.json")
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();
+            
+            if (response != null && response.contains("\"data\"")) {
+                // ✅ Simple parsing - extract provinces manually
+                List<ProvinceResponseDTO> provinces = parseProvincesFromJson(response);
+                log.info("Successfully fetched {} provinces from external API", provinces.size());
+                return provinces;
+            } else {
+                log.warn("Invalid response from external API, using fallback data");
+                return getFallbackProvinces();
+            }
+            
+        } catch (Exception e) {
+            log.error("Error fetching provinces from external API: {}", e.getMessage(), e);
+            return getFallbackProvinces();
+        }
+    }
+
+    @Override
+    public String getProvinceNameByCode(String code) {
+        return getAllProvinces().stream()
+                .filter(province -> province.getCode().equals(code))
+                .findFirst()
+                .map(ProvinceResponseDTO::getName)
+                .orElse("Unknown Province");
+    }
+
+    // ✅ Simple JSON parsing (manual karena cuma butuh code dan name)
+    private List<ProvinceResponseDTO> parseProvincesFromJson(String jsonResponse) {
+        List<ProvinceResponseDTO> provinces = new ArrayList<>();
+        
+        try {
+            // ✅ Simple string manipulation untuk extract data
+            String dataSection = jsonResponse.substring(jsonResponse.indexOf("\"data\":") + 7);
+            dataSection = dataSection.substring(dataSection.indexOf("[") + 1, dataSection.indexOf("]"));
+            
+            // Split by objects
+            String[] provinceObjects = dataSection.split("\\},\\s*\\{");
+            
+            for (String provinceObj : provinceObjects) {
+                // Clean up the string
+                provinceObj = provinceObj.replace("{", "").replace("}", "").trim();
+                
+                String code = null;
+                String name = null;
+                
+                // Extract code and name
+                String[] fields = provinceObj.split(",");
+                for (String field : fields) {
+                    field = field.trim();
+                    if (field.contains("\"code\"")) {
+                        code = field.split(":")[1].trim().replace("\"", "");
+                    } else if (field.contains("\"name\"")) {
+                        name = field.split(":", 2)[1].trim().replace("\"", "");
+                    }
+                }
+                
+                if (code != null && name != null) {
+                    provinces.add(new ProvinceResponseDTO(code, name));
+                }
+            }
+            
+        } catch (Exception e) {
+            log.error("Error parsing JSON response: {}", e.getMessage());
+            return getFallbackProvinces();
+        }
+        
+        return provinces;
+    }
+
+    // ✅ Fallback data kalau API gagal
+    private List<ProvinceResponseDTO> getFallbackProvinces() {
+        log.info("Loading fallback province data");
+        
+        return List.of(
+            new ProvinceResponseDTO("11", "Aceh"),
+            new ProvinceResponseDTO("12", "Sumatera Utara"),
+            new ProvinceResponseDTO("13", "Sumatera Barat"),
+            new ProvinceResponseDTO("14", "Riau"),
+            new ProvinceResponseDTO("15", "Jambi"),
+            new ProvinceResponseDTO("16", "Sumatera Selatan"),
+            new ProvinceResponseDTO("17", "Bengkulu"),
+            new ProvinceResponseDTO("18", "Lampung"),
+            new ProvinceResponseDTO("19", "Kepulauan Bangka Belitung"),
+            new ProvinceResponseDTO("21", "Kepulauan Riau"),
+            new ProvinceResponseDTO("31", "DKI Jakarta"),
+            new ProvinceResponseDTO("32", "Jawa Barat"),
+            new ProvinceResponseDTO("33", "Jawa Tengah"),
+            new ProvinceResponseDTO("34", "DI Yogyakarta"),
+            new ProvinceResponseDTO("35", "Jawa Timur"),
+            new ProvinceResponseDTO("36", "Banten"),
+            new ProvinceResponseDTO("51", "Bali"),
+            new ProvinceResponseDTO("52", "Nusa Tenggara Barat"),
+            new ProvinceResponseDTO("53", "Nusa Tenggara Timur"),
+            new ProvinceResponseDTO("61", "Kalimantan Barat"),
+            new ProvinceResponseDTO("62", "Kalimantan Tengah"),
+            new ProvinceResponseDTO("63", "Kalimantan Selatan"),
+            new ProvinceResponseDTO("64", "Kalimantan Timur"),
+            new ProvinceResponseDTO("65", "Kalimantan Utara"),
+            new ProvinceResponseDTO("71", "Sulawesi Utara"),
+            new ProvinceResponseDTO("72", "Sulawesi Tengah"),
+            new ProvinceResponseDTO("73", "Sulawesi Selatan"),
+            new ProvinceResponseDTO("74", "Sulawesi Tenggara"),
+            new ProvinceResponseDTO("75", "Gorontalo"),
+            new ProvinceResponseDTO("76", "Sulawesi Barat"),
+            new ProvinceResponseDTO("81", "Maluku"),
+            new ProvinceResponseDTO("82", "Maluku Utara"),
+            new ProvinceResponseDTO("91", "Papua"),
+            new ProvinceResponseDTO("92", "Papua Barat")
+        );
     }
 }
