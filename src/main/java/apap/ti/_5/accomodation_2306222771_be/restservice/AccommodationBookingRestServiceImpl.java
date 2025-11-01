@@ -77,11 +77,10 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     }
 
     @Override
-    public List<AccommodationBookingResponseDTO> getAccommodationBookingBySearch(String bookingId) {
-        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(bookingId)
-                .orElseThrow(() -> new RuntimeException("Accommodation Booking with ID " + bookingId + " not found"));
-
-        return List.of(convertToDto(accommodationBooking));
+    public List<AccommodationBookingResponseDTO> getAccommodationBookingBySearch(String search) {
+        return accommodationBookingRepository.findBookingBySearch(search).stream()
+            .map(this::convertToDto)
+            .collect(Collectors.toList());
     }
 
     @Override

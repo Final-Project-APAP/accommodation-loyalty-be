@@ -277,11 +277,11 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 room.setAvailabilityStatus(0);
                 roomRepository.delete(room);
             }
-            roomTypeRepository.delete(roomType);
+            // roomTypeRepository.delete(roomType);
 
         }
         property.setActiveStatus(0);
-        propertyRepository.delete(property);
+        // propertyRepository.delete(property);
         return convertToDto(property);
     }
 
@@ -392,10 +392,13 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     public boolean hasActiveBookings(String propertyId) {
-        long activeBookingsCount = accommodationBookingRepository
-            .countActiveBookingsByPropertyId(propertyId, LocalDateTime.now());
-        
-        return activeBookingsCount > 0;
+        for (AccommodationBooking booking : accommodationBookingRepository.findAll()) {
+            if (booking.getRoom().getRoomType().getProperty().getPropertyId().equals(propertyId)
+                    && booking.getStatus() != 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -516,41 +519,41 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 .build();
     }
 
-    private List<RoomType> filterAvailableRoomsByDate(List<RoomType> roomTypes, LocalDate checkIn, LocalDate checkOut) {
-        List<RoomType> filteredRoomTypes = new ArrayList<>();
+    // private List<RoomType> filterAvailableRoomsByDate(List<RoomType> roomTypes, LocalDate checkIn, LocalDate checkOut) {
+    //     List<RoomType> filteredRoomTypes = new ArrayList<>();
         
-        for (RoomType roomType : roomTypes) {
-            List<Room> allRooms = new ArrayList<>();
+    //     for (RoomType roomType : roomTypes) {
+    //         List<Room> allRooms = new ArrayList<>();
             
-            for (Room room : roomType.getListRoom()) {
-                if (isRoomAvailable(room, checkIn, checkOut)) {
-                    room.setAvailabilityStatus(1);
-                }
-                else {
-                    room.setAvailabilityStatus(0);
-                }
+    //         for (Room room : roomType.getListRoom()) {
+    //             if (isRoomAvailable(room, checkIn, checkOut)) {
+    //                 room.setAvailabilityStatus(1);
+    //             }
+    //             else {
+    //                 room.setAvailabilityStatus(0);
+    //             }
 
-                allRooms.add(room);
-            }
+    //             allRooms.add(room);
+    //         }
             
-            RoomType filteredRoomType = RoomType.builder()
-                    .roomTypeId(roomType.getRoomTypeId())
-                    .name(roomType.getName())
-                    .price(roomType.getPrice())
-                    .description(roomType.getDescription())
-                    .capacity(roomType.getCapacity())
-                    .facility(roomType.getFacility())
-                    .floor(roomType.getFloor())
-                    .property(roomType.getProperty())
-                    .listRoom(allRooms)
-                    .build();
+    //         RoomType filteredRoomType = RoomType.builder()
+    //                 .roomTypeId(roomType.getRoomTypeId())
+    //                 .name(roomType.getName())
+    //                 .price(roomType.getPrice())
+    //                 .description(roomType.getDescription())
+    //                 .capacity(roomType.getCapacity())
+    //                 .facility(roomType.getFacility())
+    //                 .floor(roomType.getFloor())
+    //                 .property(roomType.getProperty())
+    //                 .listRoom(allRooms)
+    //                 .build();
                 
-                filteredRoomTypes.add(filteredRoomType);
+    //             filteredRoomTypes.add(filteredRoomType);
             
-        }
+    //     }
 
-        return filteredRoomTypes;
-    }
+    //     return filteredRoomTypes;
+    // }
 
     private boolean isRoomAvailable(Room room, LocalDate checkIn, LocalDate checkOut) {
         if (room.getActiveRoom() == 0) {

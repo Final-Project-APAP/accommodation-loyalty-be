@@ -31,4 +31,8 @@ public interface AccommodationBookingRepository extends JpaRepository<Accommodat
     long countActiveBookingsByPropertyId(@Param("propertyId") String propertyId, 
                                         @Param("currentTime") LocalDateTime currentTime);
 
+   @Query("SELECT u FROM AccommodationBooking u WHERE " +
+           "LOWER(u.bookingId) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+           "LOWER(u.room.roomType.property.propertyName) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
+    List<AccommodationBooking> findBookingBySearch(@Param("searchTerm") String searchTerm);
 }
