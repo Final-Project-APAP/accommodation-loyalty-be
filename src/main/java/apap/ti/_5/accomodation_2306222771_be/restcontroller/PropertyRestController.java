@@ -92,11 +92,7 @@ public class PropertyRestController {
         try {
             PropertyDetailResponseDTO properties;
             
-            if (checkInDate != null && checkOutDate != null) {
-                properties = propertyRestService.getPropertyByIdAndRoomByDate(id, checkInDate, checkOutDate);
-            } else {
-                properties = propertyRestService.getPropertyById(id);
-            }
+            properties = propertyRestService.getPropertyByIdAndRoomByDate(id, checkInDate, checkOutDate);
 
             if (properties == null) {
                 baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());

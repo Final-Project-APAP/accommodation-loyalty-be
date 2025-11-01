@@ -9,11 +9,13 @@ import java.util.stream.Collectors;
 import apap.ti._5.accomodation_2306222771_be.model.*;
 import apap.ti._5.accomodation_2306222771_be.repository.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.accomodationbooking.*;
+import jakarta.transaction.Transactional;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.accommodationbooking.*;
 
 import org.springframework.stereotype.Service;
 
 @Service
+@Transactional
 public class AccommodationBookingRestServiceImpl implements AccommodationBookingRestService {
 
     private final AccommodationBookingRepository accommodationBookingRepository;
@@ -180,7 +182,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     }
 
     private boolean isRoomAvailable(Room room, LocalDate checkIn, LocalDate checkOut) {
-        if (room.getAvailabilityStatus() == 0 || room.getActiveRoom() == 0) {
+        if (room.getActiveRoom() == 0) {
             return false;
         }
         
@@ -195,7 +197,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         if (room.getListAccommodationBooking() != null) {
             for (AccommodationBooking booking : room.getListAccommodationBooking()) {
 
-                if (booking.getStatus() == 0) {
+                if (booking.getStatus() == 2) {
                     continue;
                 }
                 
@@ -216,6 +218,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     }
 
     @Override
+    @Transactional
     public AccommodationBookingResponseDTO createBooking(CreateAccommodationBookingRequestDTO dto) {
         RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId()).get();
         Room room = roomRepository.findById(dto.getRoomId()).get();
@@ -228,8 +231,8 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             throw new RuntimeException("Requested capacity exceeds room type capacity");
         }
 
-        if (room.getAvailabilityStatus() == 0) {
-            throw new RuntimeException("Room with ID " + dto.getRoomId() + " is not available");
+        if (!isRoomAvailable(room, dto.getCheckIn(), dto.getCheckOut())) {
+            throw new RuntimeException("Room with ID " + dto.getRoomId() + " is not available for the selected dates");
         }
 
         int price = roomType.getPrice();
@@ -263,7 +266,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .totalDays(totalDays)
                 .totalPrice(totalDays * price + breakfastPay)
                 .build();
-        room.setAvailabilityStatus(0);
+
         accommodationBookingRepository.save(accommodationBooking);
 
         return convertToDto(accommodationBooking);

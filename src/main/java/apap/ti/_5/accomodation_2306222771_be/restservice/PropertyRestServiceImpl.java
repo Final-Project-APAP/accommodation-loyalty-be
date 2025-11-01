@@ -12,6 +12,7 @@ import apap.ti._5.accomodation_2306222771_be.repository.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeDetailResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.RoomTypeWithRoomsResponseDTO;
+import jakarta.transaction.Transactional;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.room.RoomResponseDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.CreatePropertyRequestDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.property.UpdatePropertyRequestDTO;
@@ -26,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
+@Transactional
 public class PropertyRestServiceImpl implements PropertyRestService {
 
     private final PropertyRepository propertyRepository;
@@ -404,11 +406,14 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     @Override
+    @Transactional // ✅ Add transaction management
     public PropertyDetailResponseDTO getPropertyByIdAndRoomByDate(String id, LocalDate checkIn, LocalDate checkOut) {
         Property property = propertyRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Property not found"));
 
         if (checkIn != null && checkOut != null) {
+            log.info("Filtering rooms for property {} with dates: {} to {}", id, checkIn, checkOut);
+            
             // Validate dates
             if (checkIn.isAfter(checkOut)) {
                 throw new RuntimeException("Check-in date must be before check-out date");
@@ -418,32 +423,75 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 throw new RuntimeException("Check-in date must be in the future");
             }
 
-            List<RoomType> availableRoomTypes = filterAvailableRoomsByDate(property.getListRoomType(), checkIn, checkOut);
+            // ✅ Update room availability status based on filter dates
+            updateRoomAvailabilityForFilter(property.getListRoomType(), checkIn, checkOut);
             
-            if (availableRoomTypes.isEmpty()) {
-                throw new RuntimeException("No available rooms for the selected dates");
-            }
-
-            Property filteredProperty = Property.builder()
-                    .propertyId(property.getPropertyId())
-                    .propertyName(property.getPropertyName())
-                    .type(property.getType())
-                    .address(property.getAddress())
-                    .province(property.getProvince())
-                    .description(property.getDescription())
-                    .activeStatus(property.getActiveStatus())
-                    .totalRoom(countAvailableRooms(availableRoomTypes))
-                    .listRoomType(availableRoomTypes)
-                    .ownerName(property.getOwnerName())
-                    .ownerId(property.getOwnerId())
-                    .createdDate(property.getCreatedDate())
-                    .updatedDate(property.getUpdatedDate())
-                    .income(property.getIncome())
-                    .build();
-
-            return convertToDetailDto(filteredProperty);
         } else {
-            return convertToDetailDto(property);
+            log.info("No date filter applied, resetting room availability to default");
+            
+            // ✅ Reset all rooms to default availability (based on activeRoom status)
+            resetRoomAvailabilityToDefault(property.getListRoomType());
+        }
+
+        return convertToDetailDto(property);
+    }
+
+    // ✅ NEW: Update room availability based on filter dates
+    @Transactional
+    private void updateRoomAvailabilityForFilter(List<RoomType> roomTypes, LocalDate checkIn, LocalDate checkOut) {
+        List<Room> roomsToUpdate = new ArrayList<>();
+        
+        for (RoomType roomType : roomTypes) {
+            for (Room room : roomType.getListRoom()) {
+                int newAvailabilityStatus;
+                
+                if (isRoomAvailable(room, checkIn, checkOut)) {
+                    newAvailabilityStatus = 1; // Available for these dates
+                    log.info("Room {} is AVAILABLE for dates {} to {}", room.getRoomId(), checkIn, checkOut);
+                } else {
+                    newAvailabilityStatus = 0; // Not available for these dates
+                    log.info("Room {} is NOT AVAILABLE for dates {} to {}", room.getRoomId(), checkIn, checkOut);
+                }
+                
+                // ✅ Only update if status actually changed (avoid unnecessary DB calls)
+                if (room.getAvailabilityStatus() != newAvailabilityStatus) {
+                    room.setAvailabilityStatus(newAvailabilityStatus);
+                    roomsToUpdate.add(room);
+                    log.info("Updated room {} availability status to: {}", room.getRoomId(), newAvailabilityStatus);
+                }
+            }
+        }
+        
+        // ✅ Batch update rooms that changed
+        if (!roomsToUpdate.isEmpty()) {
+            roomRepository.saveAll(roomsToUpdate);
+            log.info("Batch updated {} rooms availability status", roomsToUpdate.size());
+        }
+    }
+
+    // ✅ NEW: Reset room availability to default (activeRoom status)
+    @Transactional
+    private void resetRoomAvailabilityToDefault(List<RoomType> roomTypes) {
+        List<Room> roomsToUpdate = new ArrayList<>();
+        
+        for (RoomType roomType : roomTypes) {
+            for (Room room : roomType.getListRoom()) {
+                // ✅ Default availability = activeRoom status (1 if active room, 0 if inactive)
+                int defaultStatus = room.getActiveRoom();
+                
+                // ✅ Only update if status actually changed
+                if (room.getAvailabilityStatus() != defaultStatus) {
+                    room.setAvailabilityStatus(defaultStatus);
+                    roomsToUpdate.add(room);
+                    log.info("Reset room {} availability to default: {}", room.getRoomId(), defaultStatus);
+                }
+            }
+        }
+        
+        // ✅ Batch update rooms that changed
+        if (!roomsToUpdate.isEmpty()) {
+            roomRepository.saveAll(roomsToUpdate);
+            log.info("Batch reset {} rooms to default availability", roomsToUpdate.size());
         }
     }
 
@@ -469,39 +517,43 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     private List<RoomType> filterAvailableRoomsByDate(List<RoomType> roomTypes, LocalDate checkIn, LocalDate checkOut) {
-        List<RoomType> availableRoomTypes = new ArrayList<>();
+        List<RoomType> filteredRoomTypes = new ArrayList<>();
         
         for (RoomType roomType : roomTypes) {
-            List<Room> availableRooms = new ArrayList<>();
+            List<Room> allRooms = new ArrayList<>();
             
             for (Room room : roomType.getListRoom()) {
                 if (isRoomAvailable(room, checkIn, checkOut)) {
-                    availableRooms.add(room);
+                    room.setAvailabilityStatus(1);
                 }
+                else {
+                    room.setAvailabilityStatus(0);
+                }
+
+                allRooms.add(room);
             }
             
-            if (!availableRooms.isEmpty()) {
-                RoomType filteredRoomType = RoomType.builder()
-                        .roomTypeId(roomType.getRoomTypeId())
-                        .name(roomType.getName())
-                        .price(roomType.getPrice())
-                        .description(roomType.getDescription())
-                        .capacity(roomType.getCapacity())
-                        .facility(roomType.getFacility())
-                        .floor(roomType.getFloor())
-                        .property(roomType.getProperty())
-                        .listRoom(availableRooms)
-                        .build();
+            RoomType filteredRoomType = RoomType.builder()
+                    .roomTypeId(roomType.getRoomTypeId())
+                    .name(roomType.getName())
+                    .price(roomType.getPrice())
+                    .description(roomType.getDescription())
+                    .capacity(roomType.getCapacity())
+                    .facility(roomType.getFacility())
+                    .floor(roomType.getFloor())
+                    .property(roomType.getProperty())
+                    .listRoom(allRooms)
+                    .build();
                 
-                availableRoomTypes.add(filteredRoomType);
-            }
+                filteredRoomTypes.add(filteredRoomType);
+            
         }
-        
-        return availableRoomTypes;
+
+        return filteredRoomTypes;
     }
 
     private boolean isRoomAvailable(Room room, LocalDate checkIn, LocalDate checkOut) {
-        if (room.getAvailabilityStatus() == 0 || room.getActiveRoom() == 0) {
+        if (room.getActiveRoom() == 0) {
             return false;
         }
         
@@ -516,7 +568,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         if (room.getListAccommodationBooking() != null) {
             for (AccommodationBooking booking : room.getListAccommodationBooking()) {
 
-                if (booking.getStatus() == 0) {
+                if (booking.getStatus() == 2) {
                     continue;
                 }
                 
