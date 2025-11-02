@@ -166,9 +166,19 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     }
 
     @Override
-    public List<RoomOptionDTO> getAvailableRooms(String roomTypeId, LocalDate checkIn, LocalDate checkOut) {
+    public List<RoomOptionDTO> getAvailableRooms(String roomTypeId, LocalDate checkIn, LocalDate checkOut, String excludeBookingId) {
         List<Room> rooms = roomRepository.findByRoomTypeRoomTypeId(roomTypeId);
-        return rooms.stream()
+        RoomOptionDTO roomById = accommodationBookingRepository.findByBookingId(excludeBookingId)
+                .map(accommodationBooking -> RoomOptionDTO.builder()
+                        .roomId(accommodationBooking.getRoom().getRoomId())
+                        .name(accommodationBooking.getRoom().getName())
+                        .availabilityStatus(accommodationBooking.getRoom().getAvailabilityStatus())
+                        .price(accommodationBooking.getRoom().getRoomType().getPrice())
+                        .roomTypeName(accommodationBooking.getRoom().getRoomType().getName())
+                        .build())
+                .orElse(null);
+
+        List <RoomOptionDTO> availableRooms = rooms.stream()
                 .filter(room -> isRoomAvailable(room, checkIn, checkOut))
                 .map(room -> RoomOptionDTO.builder()
                         .roomId(room.getRoomId())
@@ -178,6 +188,12 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                         .roomTypeName(room.getRoomType().getName())
                         .build())
                 .collect(Collectors.toList());
+
+        if (roomById != null) {
+            availableRooms.add(roomById);
+        }
+
+        return availableRooms;
     }
 
     private boolean isRoomAvailable(Room room, LocalDate checkIn, LocalDate checkOut) {

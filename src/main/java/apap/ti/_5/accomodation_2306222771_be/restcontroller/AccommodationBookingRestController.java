@@ -130,12 +130,13 @@ public class AccommodationBookingRestController {
     public ResponseEntity<BaseResponseDTO<List<RoomOptionDTO>>> getAvailableRooms(
             @PathVariable String roomTypeId,
             @RequestParam LocalDate checkIn,
-            @RequestParam LocalDate checkOut) {
+            @RequestParam LocalDate checkOut, 
+            @RequestParam(required = false) String excludeBookingId) {
         
         var baseResponseDTO = new BaseResponseDTO<List<RoomOptionDTO>>();
         
         try {
-            List<RoomOptionDTO> rooms = accommodationBookingRestService.getAvailableRooms(roomTypeId, checkIn, checkOut);
+            List<RoomOptionDTO> rooms = accommodationBookingRestService.getAvailableRooms(roomTypeId, checkIn, checkOut, excludeBookingId);
             
             baseResponseDTO.setData(rooms);
             baseResponseDTO.setStatus(HttpStatus.OK.value());

@@ -27,7 +27,7 @@ public interface AccommodationBookingRestService {
 
     List<RoomTypeOptionDTO> getRoomTypesByProperty(String propertyId);
 
-    List<RoomOptionDTO> getAvailableRooms(String roomTypeId, LocalDate checkIn, LocalDate checkOut);
+    List<RoomOptionDTO> getAvailableRooms(String roomTypeId, LocalDate checkIn, LocalDate checkOut, String excludeBookingId);
 
     AccommodationBookingResponseDTO createBooking(CreateAccommodationBookingRequestDTO dto);
 
