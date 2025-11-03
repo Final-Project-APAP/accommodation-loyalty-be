@@ -341,7 +341,7 @@ public class AccommodationBookingRestController {
     }
 
     @GetMapping(BOOKING_STATISTIC)
-    public ResponseEntity<BaseResponseDTO<List<StatisticResponseDTO>>> getAllAccommodationBookings(@RequestParam(required = true) Integer month, @RequestParam(required = true) Integer year) {
+    public ResponseEntity<BaseResponseDTO<List<StatisticResponseDTO>>> getAllAccommodationBookingStatistic(@RequestParam(required = true) Integer month, @RequestParam(required = true) Integer year) {
         var baseResponseDTO = new BaseResponseDTO<List<StatisticResponseDTO>>();
 
         List<StatisticResponseDTO> dataStatistic = accommodationBookingRestService.getIncomeStatistic(month, year);

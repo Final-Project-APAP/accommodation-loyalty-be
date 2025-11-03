@@ -409,7 +409,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     @Override
-    @Transactional // ✅ Add transaction management
+    @Transactional
     public PropertyDetailResponseDTO getPropertyByIdAndRoomByDate(String id, LocalDate checkIn, LocalDate checkOut) {
         Property property = propertyRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Property not found"));
@@ -417,7 +417,6 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         if (checkIn != null && checkOut != null) {
             log.info("Filtering rooms for property {} with dates: {} to {}", id, checkIn, checkOut);
             
-            // Validate dates
             if (checkIn.isAfter(checkOut)) {
                 throw new RuntimeException("Check-in date must be before check-out date");
             }
@@ -426,20 +425,17 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 throw new RuntimeException("Check-in date must be in the future");
             }
 
-            // ✅ Update room availability status based on filter dates
             updateRoomAvailabilityForFilter(property.getListRoomType(), checkIn, checkOut);
             
         } else {
             log.info("No date filter applied, resetting room availability to default");
             
-            // ✅ Reset all rooms to default availability (based on activeRoom status)
             resetRoomAvailabilityToDefault(property.getListRoomType());
         }
 
         return convertToDetailDto(property);
     }
 
-    // ✅ NEW: Update room availability based on filter dates
     @Transactional
     private void updateRoomAvailabilityForFilter(List<RoomType> roomTypes, LocalDate checkIn, LocalDate checkOut) {
         List<Room> roomsToUpdate = new ArrayList<>();
@@ -449,14 +445,13 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 int newAvailabilityStatus;
                 
                 if (isRoomAvailable(room, checkIn, checkOut)) {
-                    newAvailabilityStatus = 1; // Available for these dates
+                    newAvailabilityStatus = 1;
                     log.info("Room {} is AVAILABLE for dates {} to {}", room.getRoomId(), checkIn, checkOut);
                 } else {
-                    newAvailabilityStatus = 0; // Not available for these dates
+                    newAvailabilityStatus = 0;
                     log.info("Room {} is NOT AVAILABLE for dates {} to {}", room.getRoomId(), checkIn, checkOut);
                 }
                 
-                // ✅ Only update if status actually changed (avoid unnecessary DB calls)
                 if (room.getAvailabilityStatus() != newAvailabilityStatus) {
                     room.setAvailabilityStatus(newAvailabilityStatus);
                     roomsToUpdate.add(room);
@@ -465,24 +460,20 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             }
         }
         
-        // ✅ Batch update rooms that changed
         if (!roomsToUpdate.isEmpty()) {
             roomRepository.saveAll(roomsToUpdate);
             log.info("Batch updated {} rooms availability status", roomsToUpdate.size());
         }
     }
 
-    // ✅ NEW: Reset room availability to default (activeRoom status)
     @Transactional
     private void resetRoomAvailabilityToDefault(List<RoomType> roomTypes) {
         List<Room> roomsToUpdate = new ArrayList<>();
         
         for (RoomType roomType : roomTypes) {
             for (Room room : roomType.getListRoom()) {
-                // ✅ Default availability = activeRoom status (1 if active room, 0 if inactive)
                 int defaultStatus = room.getActiveRoom();
                 
-                // ✅ Only update if status actually changed
                 if (room.getAvailabilityStatus() != defaultStatus) {
                     room.setAvailabilityStatus(defaultStatus);
                     roomsToUpdate.add(room);
@@ -491,7 +482,6 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             }
         }
         
-        // ✅ Batch update rooms that changed
         if (!roomsToUpdate.isEmpty()) {
             roomRepository.saveAll(roomsToUpdate);
             log.info("Batch reset {} rooms to default availability", roomsToUpdate.size());
@@ -560,7 +550,6 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             return false;
         }
         
-        // Check maintenance period
         LocalDate maintenanceStart = room.getMaintenanceStart().toLocalDate();
         LocalDate maintenanceEnd = room.getMaintenanceEnd().toLocalDate();
         

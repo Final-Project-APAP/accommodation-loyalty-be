@@ -31,8 +31,14 @@ public class RoomRestServiceImpl implements RoomRestService {
         Room room = roomRepository.findById(requestDTO.getRoomId())
             .orElseThrow(() -> new RuntimeException("Room with ID " + requestDTO.getRoomId() + " not found"));
 
-        if (room.getAvailabilityStatus() == 0) {
-            throw new RuntimeException("Room is not available");
+        for (AccommodationBooking booking : room.getListAccommodationBooking()) {
+            LocalDateTime bookingCheckIn = booking.getCheckInDate();
+            LocalDateTime bookingCheckOut = booking.getCheckOutDate();
+
+            if (requestDTO.getMaintenanceStart().isBefore(bookingCheckOut) &&
+                requestDTO.getMaintenanceEnd().isAfter(bookingCheckIn)) {
+                throw new RuntimeException("Cannot schedule maintenance during active bookings");
+            }
         }
 
         boolean isMaintenanceStartDateValid = maintenanceStartDateChecker(requestDTO.getMaintenanceStart(), room.getCreatedDate());

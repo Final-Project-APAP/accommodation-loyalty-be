@@ -458,6 +458,10 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             property.setIncome(propertyIncome + accommodationBooking.getExtraPay() - accommodationBooking.getTotalPrice());
         }
 
+        else if (accommodationBooking.getStatus() == 2) {
+            property.setIncome(propertyIncome);
+        }
+
         else {
             property.setIncome(propertyIncome + accommodationBooking.getExtraPay() - (accommodationBooking.getTotalPrice() + accommodationBooking.getRefund())); //kalo cancel dari waiting payment, refund, atau paid
         }
@@ -513,13 +517,13 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         LocalDateTime checkInDate = accommodationBooking.getCheckInDate();
         
         switch (accommodationBooking.getStatus()) {
-            case 0: // Waiting for Payment
+            case 0: //waiting for payment
                 if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
                     return cancelAccommodationBooking(dto);
                 }
                 break;
                 
-            case 1: // Payment Confirmed
+            case 1: //paid
                 if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
                     accommodationBooking.setStatus(4); // Done
                     accommodationBooking.setUpdatedAt(LocalDateTime.now());
@@ -528,13 +532,13 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 }
                 break;
                 
-            case 2: // Cancelled
+            case 2: //cancelled
                 break;
                 
-            case 3: // Request Refund
+            case 3: //request Refund
                 return refundAccommodationBooking(dto);
                 
-            case 4: // Done
+            case 4: //done
                 break;
                 
             default:
