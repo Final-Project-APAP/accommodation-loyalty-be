@@ -255,7 +255,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         LocalDateTime checkOut = dto.getCheckOut().atTime(12, 0);
 
         int breakfastPay = 0;
-        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays() + 1;
+        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays();
 
         if (dto.getBreakfast() == true) {
             breakfastPay += 50000*totalDays;
@@ -359,7 +359,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         int breakfastPay = 0;
         int extraPay = 0;
         int refund = 0;
-        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays() + 1;
+        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays();
         int status = accommodationBooking.getStatus();
 
         if (dto.getBreakfast() == true) {
