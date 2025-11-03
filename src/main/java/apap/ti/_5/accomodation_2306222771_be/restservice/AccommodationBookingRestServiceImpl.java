@@ -450,7 +450,11 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         int propertyIncome = property.getIncome();
 
         // property.setIncome(propertyIncome + accommodationBooking.getExtraPay() - (accommodationBooking.getTotalPrice() + accommodationBooking.getRefund()));
-        if (accommodationBooking.getStatus() == 0 && accommodationBooking.getExtraPay() > 0) { //kalo cancel dari waiting payment tapi ada extra pay
+        if (accommodationBooking.getStatus() == 0 && accommodationBooking.getExtraPay() == 0) { //kalo cancel dari waiting payment tapi ada extra pay
+            property.setIncome(propertyIncome);
+        }
+
+        else if (accommodationBooking.getStatus() == 0 && accommodationBooking.getExtraPay() > 0) {
             property.setIncome(propertyIncome + accommodationBooking.getExtraPay() - accommodationBooking.getTotalPrice());
         }
 
@@ -538,5 +542,30 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         }
         
         return convertToDetailDto(accommodationBooking);
+    }
+
+    @Override
+    public List<StatisticResponseDTO> getIncomeStatistic(int month, int year) {
+        List<Property> properties = propertyRepository.findAll();
+        List <AccommodationBooking> accommodationBookings = accommodationBookingRepository.findAll();
+        List<StatisticResponseDTO> statistics = new ArrayList<>();
+
+        for (Property property : properties) {
+            int totalIncome = 0;
+            for (AccommodationBooking booking : accommodationBookings) {
+                if (booking.getRoom().getRoomType().getProperty().equals(property) &&
+                        booking.getCheckOutDate().getMonthValue() == month &&
+                        booking.getCheckOutDate().getYear() == year && booking.getStatus() == 4) {
+                    totalIncome += booking.getTotalPrice();
+                }
+            }
+
+            statistics.add(StatisticResponseDTO.builder()
+                    .propertyName(property.getPropertyName())
+                    .income(totalIncome)
+                    .build());
+        }
+
+        return statistics;
     }
 }

@@ -42,4 +42,6 @@ public interface AccommodationBookingRestService {
     AccommodationBookingDetailResponseDTO refundAccommodationBooking(PaymentStatusAccommodationBookingDTO dto);
 
     AccommodationBookingDetailResponseDTO checkPaymentAccommodationBooking(PaymentStatusAccommodationBookingDTO dto);
+
+    List<StatisticResponseDTO> getIncomeStatistic(int month, int year);
 }

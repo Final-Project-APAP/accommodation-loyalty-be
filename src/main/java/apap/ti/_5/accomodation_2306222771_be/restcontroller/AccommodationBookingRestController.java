@@ -28,6 +28,7 @@ public class AccommodationBookingRestController {
     public static final String BOOKING_PAY = "/status/pay";
     public static final String BOOKING_CANCEL = "/status/cancel";
     public static final String BOOKING_REFUND = "/status/refund";
+    public static final String BOOKING_STATISTIC = "/chart";
 
     private final AccommodationBookingRestService accommodationBookingRestService;
     private final AccommodationBookingRepository accommodationBookingRepository;
@@ -337,5 +338,18 @@ public class AccommodationBookingRestController {
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
+    }
+
+    @GetMapping(BOOKING_STATISTIC)
+    public ResponseEntity<BaseResponseDTO<List<StatisticResponseDTO>>> getAllAccommodationBookings(@RequestParam(required = true) Integer month, @RequestParam(required = true) Integer year) {
+        var baseResponseDTO = new BaseResponseDTO<List<StatisticResponseDTO>>();
+
+        List<StatisticResponseDTO> dataStatistic = accommodationBookingRestService.getIncomeStatistic(month, year);
+
+        baseResponseDTO.setData(dataStatistic);
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setMessage("Bookings retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 }
