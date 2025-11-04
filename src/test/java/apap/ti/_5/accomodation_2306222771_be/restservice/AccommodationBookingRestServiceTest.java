@@ -208,14 +208,20 @@ class AccommodationBookingRestServiceTest {
 
     @Test
     void testGetAvailableProperties() {
+        testProperty.setActiveStatus(1);
+        
         List<Property> properties = Arrays.asList(testProperty);
-        when(propertyRepository.findAll()).thenReturn(properties);
+        
+        when(propertyRepository.findByActiveStatus(1)).thenReturn(properties);
 
         List<PropertyOptionDTO> result = accommodationBookingRestService.getAvailableProperties();
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals("HOT-ABC123-001", result.get(0).getPropertyId());
+        assertEquals("Test Hotel", result.get(0).getPropertyName());
+        
+        verify(propertyRepository).findByActiveStatus(1);
     }
 
     @Test
@@ -246,10 +252,12 @@ class AccommodationBookingRestServiceTest {
     
     @Test
     void testCreateBooking() {
+        testProperty.setActiveStatus(1); // Make sure property is active
+        
         CreateAccommodationBookingRequestDTO dto = CreateAccommodationBookingRequestDTO.builder()
                 .propertyId("HOT-ABC123-001")
                 .roomTypeId("001-Deluxe-1")
-                .roomId("HOT-ABC123-001-101")  // Sesuaikan dengan format yang benar
+                .roomId("HOT-ABC123-001-101")
                 .roomName("Room 101")
                 .checkIn(LocalDate.now().plusDays(1))
                 .checkOut(LocalDate.now().plusDays(3))
@@ -345,6 +353,8 @@ class AccommodationBookingRestServiceTest {
 
     @Test
     void testCreateBooking_WithoutBreakfast() {
+        testProperty.setActiveStatus(1); // Make sure property is active
+        
         CreateAccommodationBookingRequestDTO dto = CreateAccommodationBookingRequestDTO.builder()
                 .propertyId("HOT-ABC123-001")
                 .roomTypeId("001-Deluxe-1")

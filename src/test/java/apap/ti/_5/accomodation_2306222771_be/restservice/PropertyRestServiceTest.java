@@ -363,36 +363,39 @@ class PropertyRestServiceTest {
 
         assertNotNull(result);
         verify(propertyRepository).findById("HOT-ABC123-001");
-        // Remove this verification if the method doesn't actually call delete:
-        // verify(propertyRepository).delete(mockProperty);
-        
-        // The method might just update the property status instead of deleting
-        // verify(propertyRepository).save(mockProperty);
     }
 
     @Test
     void testDeletePropertyById_WithActiveBookings() {
-        // Create a simple booking
-        AccommodationBooking booking = new AccommodationBooking();
-        booking.setBookingId("BOOK-001");
-        booking.setStatus(1); // Active
-    
-        // Create simple room structure
-        Room simpleRoom = new Room();
-        simpleRoom.setRoomId("HOT-ABC123-001-101");
-    
-        RoomType simpleRoomType = new RoomType();
-        simpleRoomType.setRoomTypeId("001-Deluxe-1");
-    
-        Property simpleProperty = new Property();
-        simpleProperty.setPropertyId("HOT-ABC123-001");
-    
-        // Set relationships
-        simpleRoom.setRoomType(simpleRoomType);
-        simpleRoomType.setProperty(simpleProperty);
-        booking.setRoom(simpleRoom);
-    
-        when(accommodationBookingRepository.findAll()).thenReturn(Arrays.asList(booking));
+        AccommodationBooking activeBooking = new AccommodationBooking();
+        activeBooking.setBookingId("BOOK-001");
+        activeBooking.setStatus(1); // Active
+        activeBooking.setCheckInDate(LocalDateTime.now().plusDays(1));
+        activeBooking.setCheckOutDate(LocalDateTime.now().plusDays(3));
+
+        Property targetProperty = new Property();
+        targetProperty.setPropertyId("HOT-ABC123-001");
+        targetProperty.setPropertyName("Test Hotel");
+        targetProperty.setActiveStatus(1);
+
+        RoomType roomType = new RoomType();
+        roomType.setRoomTypeId("001-Deluxe-1");
+        roomType.setName("Deluxe");
+        roomType.setProperty(targetProperty);
+
+        Room room = new Room();
+        room.setRoomId("HOT-ABC123-001-101");
+        room.setName("101");
+        room.setActiveRoom(1);
+        room.setAvailabilityStatus(1);
+        room.setRoomType(roomType);
+        room.setMaintenanceStart(LocalDateTime.now().minusDays(1));
+        room.setMaintenanceEnd(LocalDateTime.now().minusDays(1));
+        room.setListAccommodationBooking(new ArrayList<>());
+
+        activeBooking.setRoom(room);
+
+        when(accommodationBookingRepository.findAll()).thenReturn(Arrays.asList(activeBooking));
 
         assertThrows(RuntimeException.class, () -> 
             propertyRestService.deletePropertyById("HOT-ABC123-001"));
@@ -605,23 +608,32 @@ class PropertyRestServiceTest {
         AccommodationBooking activeBooking = new AccommodationBooking();
         activeBooking.setBookingId("BOOK-001");
         activeBooking.setStatus(1); // Active status
+        activeBooking.setCheckInDate(LocalDateTime.now().plusDays(1));
+        activeBooking.setCheckOutDate(LocalDateTime.now().plusDays(3));
         
-        // Create a simple room without circular reference
-        Room simpleRoom = new Room();
-        simpleRoom.setRoomId("HOT-ABC123-001-101");
+        Property targetProperty = new Property();
+        targetProperty.setPropertyId("HOT-ABC123-001");
+        targetProperty.setPropertyName("Test Hotel");
+        targetProperty.setActiveStatus(1);
+
+        // Create RoomType with Property reference
+        RoomType roomType = new RoomType();
+        roomType.setRoomTypeId("001-Deluxe-1");
+        roomType.setName("Deluxe");
+        roomType.setProperty(targetProperty);
         
-        // Create a simple room type without circular reference
-        RoomType simpleRoomType = new RoomType();
-        simpleRoomType.setRoomTypeId("001-Deluxe-1");
+
+        Room room = new Room();
+        room.setRoomId("HOT-ABC123-001-101");
+        room.setName("101");
+        room.setActiveRoom(1);
+        room.setAvailabilityStatus(1);
+        room.setRoomType(roomType); // ✅ Set roomType reference
+        room.setMaintenanceStart(LocalDateTime.now().minusDays(1));
+        room.setMaintenanceEnd(LocalDateTime.now().minusDays(1));
+        room.setListAccommodationBooking(new ArrayList<>());
         
-        // Create a simple property without circular reference
-        Property simpleProperty = new Property();
-        simpleProperty.setPropertyId("HOT-ABC123-001");
-        
-        // Set up relationships carefully
-        simpleRoom.setRoomType(simpleRoomType);
-        simpleRoomType.setProperty(simpleProperty);
-        activeBooking.setRoom(simpleRoom);
+        activeBooking.setRoom(room);
 
         when(accommodationBookingRepository.findAll()).thenReturn(Arrays.asList(activeBooking));
 
@@ -637,23 +649,31 @@ class PropertyRestServiceTest {
         AccommodationBooking cancelledBooking = new AccommodationBooking();
         cancelledBooking.setBookingId("BOOK-001");
         cancelledBooking.setStatus(2); // Cancelled status
+        cancelledBooking.setCheckInDate(LocalDateTime.now().plusDays(1));
+        cancelledBooking.setCheckOutDate(LocalDateTime.now().plusDays(3));
         
-        // Create a simple room without circular reference
-        Room simpleRoom = new Room();
-        simpleRoom.setRoomId("HOT-ABC123-001-101");
+        Property targetProperty = new Property();
+        targetProperty.setPropertyId("HOT-ABC123-001");
+        targetProperty.setPropertyName("Test Hotel");
+        targetProperty.setActiveStatus(1);
         
-        // Create a simple room type without circular reference
-        RoomType simpleRoomType = new RoomType();
-        simpleRoomType.setRoomTypeId("001-Deluxe-1");
+        RoomType roomType = new RoomType();
+        roomType.setRoomTypeId("001-Deluxe-1");
+        roomType.setName("Deluxe");
+        roomType.setProperty(targetProperty);
         
-        // Create a simple property without circular reference
-        Property simpleProperty = new Property();
-        simpleProperty.setPropertyId("HOT-ABC123-001");
+        Room room = new Room();
+        room.setRoomId("HOT-ABC123-001-101");
+        room.setName("101");
+        room.setActiveRoom(1);
+        room.setAvailabilityStatus(1);
+        room.setRoomType(roomType); // ✅ Set roomType reference
+        room.setMaintenanceStart(LocalDateTime.now().minusDays(1));
+        room.setMaintenanceEnd(LocalDateTime.now().minusDays(1));
+        room.setListAccommodationBooking(new ArrayList<>());
         
-        // Set up relationships carefully
-        simpleRoom.setRoomType(simpleRoomType);
-        simpleRoomType.setProperty(simpleProperty);
-        cancelledBooking.setRoom(simpleRoom);
+        // ✅ Set booking-room relationship
+        cancelledBooking.setRoom(room);
 
         when(accommodationBookingRepository.findAll()).thenReturn(Arrays.asList(cancelledBooking));
 
