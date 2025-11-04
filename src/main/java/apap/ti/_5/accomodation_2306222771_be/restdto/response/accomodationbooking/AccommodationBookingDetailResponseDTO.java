@@ -26,6 +26,7 @@ public class AccommodationBookingDetailResponseDTO {
     private int totalPrice;
     private int bookingStatus;
     private int refund;
+    private int capacity;
     private String roomName;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

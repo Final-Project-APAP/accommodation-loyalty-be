@@ -19,7 +19,8 @@ public class BookingScheduler {
     }
 
     // Jalankan setiap 30 menit untuk check semua booking
-    @Scheduled(cron = "0 0 14 * * *")
+    // @Scheduled(cron = "0 0 14 * * *")
+    @Scheduled(fixedRate = 1000 * 60)
     public void processAllBookingStatusUpdates() {
         // Ambil semua booking yang belum final (status 0, 1, 3)
         var activeBookings = accommodationBookingRepository.findAll()

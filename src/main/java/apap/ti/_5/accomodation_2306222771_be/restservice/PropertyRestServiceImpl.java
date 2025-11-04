@@ -392,9 +392,10 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     public boolean hasActiveBookings(String propertyId) {
+        LocalDateTime now = LocalDateTime.now();
         for (AccommodationBooking booking : accommodationBookingRepository.findAll()) {
             if (booking.getRoom().getRoomType().getProperty().getPropertyId().equals(propertyId)
-                    && booking.getStatus() != 2) {
+                    && booking.getCheckOutDate().isAfter(now) && booking.getStatus() != 2) {
                 return true;
             }
         }

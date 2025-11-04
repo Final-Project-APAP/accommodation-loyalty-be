@@ -13,6 +13,7 @@ import jakarta.transaction.Transactional;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.accommodationbooking.*;
 
 import org.springframework.stereotype.Service;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @Transactional
@@ -134,12 +135,13 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .isBreakfast(accommodationBooking.isBreakfast())
                 .refund(accommodationBooking.getRefund())
                 .extraPay(accommodationBooking.getExtraPay())
+                .capacity(accommodationBooking.getCapacity())
                 .build();
     }
 
     @Override
     public List<PropertyOptionDTO> getAvailableProperties() {
-        List<Property> properties = propertyRepository.findAll();
+        List<Property> properties = propertyRepository.findByActiveStatus(1);
         return properties.stream()
                 .map(property -> PropertyOptionDTO.builder()
                         .propertyId(property.getPropertyId())
@@ -238,6 +240,10 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId()).get();
         Room room = roomRepository.findById(dto.getRoomId()).get();
 
+        if (roomType.getProperty().getActiveStatus() == 0) {
+            throw new RuntimeException("Property with ID " + roomType.getProperty().getPropertyId() + " is not active");
+        }
+
         if (dto.getCheckIn().isAfter(dto.getCheckOut()) || dto.getCheckIn().isEqual(dto.getCheckOut())) {
             throw new RuntimeException("Check-in date must be before check-out date");
         }
@@ -255,7 +261,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         LocalDateTime checkOut = dto.getCheckOut().atTime(12, 0);
 
         int breakfastPay = 0;
-        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays();
+        int totalDays = (int) ChronoUnit.DAYS.between(checkIn.toLocalDate(), checkOut.toLocalDate());
 
         if (dto.getBreakfast() == true) {
             breakfastPay += 50000*totalDays;
@@ -359,7 +365,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         int breakfastPay = 0;
         int extraPay = 0;
         int refund = 0;
-        int totalDays = (int) java.time.Duration.between(checkIn, checkOut).toDays();
+        int totalDays = (int) ChronoUnit.DAYS.between(checkIn.toLocalDate(), checkOut.toLocalDate());
         int status = accommodationBooking.getStatus();
 
         if (dto.getBreakfast() == true) {
@@ -536,8 +542,10 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 break;
                 
             case 3: //request Refund
-                return refundAccommodationBooking(dto);
-                
+                if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
+                    return refundAccommodationBooking(dto);
+                }
+                break;
             case 4: //done
                 break;
                 
