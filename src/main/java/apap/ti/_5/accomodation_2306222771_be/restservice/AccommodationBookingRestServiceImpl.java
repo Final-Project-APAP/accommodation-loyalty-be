@@ -319,7 +319,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
     @Override
     public AccommodationBookingDetailResponseDTO updateAccommodationBooking(UpdateAccommodationBookingRequestDTO dto) {
-        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingId()).get();
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingId()).get();
 
         if (accommodationBooking == null) {
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " not found");
@@ -356,6 +356,13 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
             newRoom.setAvailabilityStatus(0);
             roomRepository.save(newRoom);
+
+            // String newBookingId = accommodationBooking.getBookingId().split("-", 4)[0] + "-" +
+            //         newRoom.getRoomId().split("-")[2] + "-" +
+            //         newRoom.getRoomId().split("-")[3] + "-" +
+            //         accommodationBooking.getBookingId().split("-", 4)[3];
+
+            // accommodationBooking.setBookingId(newBookingId);
         }
 
         int price = roomType.getPrice();

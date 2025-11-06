@@ -417,7 +417,7 @@ class AccommodationBookingRestServiceTest {
                 .capacity(2)  // Tambahkan capacity yang missing
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(roomTypeRepository.findById("001-Deluxe-1")).thenReturn(Optional.of(testRoomType));
         when(roomRepository.findById("HOT-ABC123-001-101")).thenReturn(Optional.of(testRoom));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
@@ -531,7 +531,7 @@ class AccommodationBookingRestServiceTest {
                 .breakfast(true)
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(roomTypeRepository.findById("001-Deluxe-1")).thenReturn(Optional.of(testRoomType));
         when(roomRepository.findById("HOT-ABC123-001-101")).thenReturn(Optional.of(testRoom));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
@@ -559,7 +559,7 @@ class AccommodationBookingRestServiceTest {
                 .breakfast(false) // No breakfast
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(roomTypeRepository.findById("001-Deluxe-1")).thenReturn(Optional.of(testRoomType));
         when(roomRepository.findById("HOT-ABC123-001-101")).thenReturn(Optional.of(testRoom));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
