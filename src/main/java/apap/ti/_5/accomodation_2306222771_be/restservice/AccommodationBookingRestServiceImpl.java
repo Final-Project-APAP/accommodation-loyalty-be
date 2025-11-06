@@ -318,6 +318,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     }
 
     @Override
+    @Transactional
     public AccommodationBookingDetailResponseDTO updateAccommodationBooking(UpdateAccommodationBookingRequestDTO dto) {
         AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingId()).get();
 
@@ -336,10 +337,6 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId()).get();
         Room newRoom = roomRepository.findById(dto.getRoomId()).get();
 
-        if (newRoom.getAvailabilityStatus() == 0) {
-            throw new RuntimeException("Room with ID " + dto.getRoomId() + " is not available");
-        }
-
         if (dto.getCheckIn().isAfter(dto.getCheckOut()) || dto.getCheckIn().isEqual(dto.getCheckOut())) {
             throw new RuntimeException("Check-in date must be before check-out date");
         }
@@ -348,8 +345,14 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             throw new RuntimeException("Requested capacity exceeds room type capacity");
         }
 
+        String finalBookingId = accommodationBooking.getBookingId();
+
         Room oldRoom = roomRepository.findById(accommodationBooking.getRoom().getRoomId()).get();
         if (!oldRoom.getRoomId().equals(newRoom.getRoomId())) {
+
+            if (newRoom.getAvailabilityStatus() == 0) {
+                throw new RuntimeException("Room with ID " + dto.getRoomId() + " is not available");
+            }
             // Different room - update availability
             oldRoom.setAvailabilityStatus(1);
             roomRepository.save(oldRoom);
@@ -357,12 +360,12 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             newRoom.setAvailabilityStatus(0);
             roomRepository.save(newRoom);
 
-            // String newBookingId = accommodationBooking.getBookingId().split("-", 4)[0] + "-" +
-            //         newRoom.getRoomId().split("-")[2] + "-" +
-            //         newRoom.getRoomId().split("-")[3] + "-" +
-            //         accommodationBooking.getBookingId().split("-", 4)[3];
+            String newBookingId = accommodationBooking.getBookingId().split("-", 4)[0] + "-" +
+                    newRoom.getRoomId().split("-")[2] + "-" +
+                    newRoom.getRoomId().split("-")[3] + "-" +
+                    accommodationBooking.getBookingId().split("-", 4)[3];
 
-            // accommodationBooking.setBookingId(newBookingId);
+            finalBookingId = newBookingId;
         }
 
         int price = roomType.getPrice();
@@ -396,7 +399,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             // Jika sama, tidak ada perubahan
         }
 
-        accommodationBooking.setBookingId(dto.getBookingId());
+        accommodationBooking.setBookingId(finalBookingId);
         accommodationBooking.setCheckInDate(checkIn);
         accommodationBooking.setCheckOutDate(checkOut);
         accommodationBooking.setStatus(status);
@@ -420,10 +423,14 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
     @Override
     public AccommodationBookingDetailResponseDTO payAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
-        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingAccommmodationId()).get();
 
         if (accommodationBooking == null) {
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
+        }
+
+        if (accommodationBooking.getStatus() != 0) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " cannot be paid because its status is not pending");
         }
 
         int income = 0;
@@ -449,7 +456,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
     @Override
     public AccommodationBookingDetailResponseDTO cancelAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
-        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingAccommmodationId()).get();
 
         if (accommodationBooking == null) {
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
@@ -491,11 +498,16 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
     @Override
     public AccommodationBookingDetailResponseDTO refundAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
-        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingAccommmodationId()).get();
 
         if (accommodationBooking == null) {
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
         }
+
+        if (accommodationBooking.getStatus() != 3) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " cannot be refunded because its status is not request refund");
+        }
+
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime checkInDate = accommodationBooking.getCheckInDate();
         if (now.equals(checkInDate) || now.isAfter(checkInDate)) { //kalo udah checkInDate
@@ -520,7 +532,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
     @Override
     public AccommodationBookingDetailResponseDTO checkPaymentAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
-        AccommodationBooking accommodationBooking = accommodationBookingRepository.findById(dto.getBookingAccommmodationId()).get();
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingAccommmodationId()).get();
 
         if (accommodationBooking == null) {
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");

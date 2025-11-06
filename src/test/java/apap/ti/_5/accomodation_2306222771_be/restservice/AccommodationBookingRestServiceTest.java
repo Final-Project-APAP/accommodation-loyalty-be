@@ -440,7 +440,7 @@ class AccommodationBookingRestServiceTest {
                 .checkOut(LocalDate.now().plusDays(3))
                 .build();
 
-        when(accommodationBookingRepository.findById("NONEXISTENT-BOOKING")).thenReturn(Optional.empty());
+        when(accommodationBookingRepository.findByBookingId("NONEXISTENT-BOOKING")).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class, () -> 
             accommodationBookingRestService.updateAccommodationBooking(dto));
@@ -461,7 +461,7 @@ class AccommodationBookingRestServiceTest {
                 .capacity(2)
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
 
         assertThrows(RuntimeException.class, () -> 
             accommodationBookingRestService.updateAccommodationBooking(dto));
@@ -482,7 +482,7 @@ class AccommodationBookingRestServiceTest {
                 .capacity(2)
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
 
         assertThrows(RuntimeException.class, () -> 
             accommodationBookingRestService.updateAccommodationBooking(dto));
@@ -506,7 +506,7 @@ class AccommodationBookingRestServiceTest {
                 .capacity(2)
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(roomTypeRepository.findById("001-Deluxe-1")).thenReturn(Optional.of(testRoomType));
         when(roomRepository.findById("HOT-ABC123-001-102")).thenReturn(Optional.of(unavailableRoom));
 
@@ -576,7 +576,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
@@ -595,7 +595,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
@@ -612,7 +612,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(roomRepository.save(any(Room.class))).thenReturn(testRoom);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
@@ -634,7 +634,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(roomRepository.save(any(Room.class))).thenReturn(testRoom);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
@@ -653,7 +653,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(roomRepository.save(any(Room.class))).thenReturn(testRoom);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
@@ -665,12 +665,13 @@ class AccommodationBookingRestServiceTest {
 
     @Test
     void testRefundAccommodationBooking() {
+        testBooking.setRefund(100000);
+        testBooking.setStatus(3);
         PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        testBooking.setRefund(100000);
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
@@ -684,13 +685,14 @@ class AccommodationBookingRestServiceTest {
     @Test
     void testRefundAccommodationBooking_BeforeCheckIn() {
         testBooking.setRefund(50000);
+        testBooking.setStatus(3);
         testBooking.setCheckInDate(LocalDateTime.now().plusDays(1)); // Future check-in
         
         PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
@@ -702,13 +704,14 @@ class AccommodationBookingRestServiceTest {
     @Test
     void testRefundAccommodationBooking_AfterCheckIn() {
         testBooking.setRefund(50000);
+        testBooking.setStatus(3);
         testBooking.setCheckInDate(LocalDateTime.now().minusDays(1)); // Past check-in
         
         PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
@@ -723,7 +726,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
 
         AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.checkPaymentAccommodationBooking(dto);
 
@@ -739,7 +742,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(roomRepository.save(any(Room.class))).thenReturn(testRoom);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
@@ -758,7 +761,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
 
         AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.checkPaymentAccommodationBooking(dto);
@@ -774,7 +777,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
         when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
         when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
@@ -791,7 +794,7 @@ class AccommodationBookingRestServiceTest {
                 .bookingAccommmodationId("BOOK-001")
                 .build();
 
-        when(accommodationBookingRepository.findById("BOOK-001")).thenReturn(Optional.of(testBooking));
+        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
 
         assertThrows(RuntimeException.class, () -> 
             accommodationBookingRestService.checkPaymentAccommodationBooking(dto));

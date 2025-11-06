@@ -21,7 +21,11 @@ import jakarta.persistence.*;
 @Where(clause = "deleted_at IS NULL")
 public class AccommodationBooking {
     @Id
-    @Column(name = "booking_id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", updatable = false, nullable = false)
+    private Integer id;
+
+    @Column(name = "booking_id", nullable = false, unique = true)
     private String bookingId;
 
     @Column(name = "check_in_date", nullable = false)
