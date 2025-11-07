@@ -349,7 +349,10 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 break;
         }
 
-        String ownerIdSegment = ownerId.toString().split("-")[2].toUpperCase();
+        String ownerIdSegment = ownerId.toString()
+            .substring(ownerId.toString().length() - 4)
+            .toUpperCase();
+
         int currentCount = counter++;
 
         String currentCountSegment;

@@ -57,14 +57,24 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
     public List<RoomTypeResponseDTO> addRoomTypesToProperty(String propertyId, AddRoomTypesToPropertyRequestDTO requestDTO) {
         Property property = propertyRepository.findById(propertyId)
             .orElseThrow(() -> new RuntimeException("Property with ID " + propertyId + " not found"));
-        
+
         if (property.getActiveStatus() == 0) {
             throw new RuntimeException("Property is not active");
         }
 
+        if (requestDTO.getRoomTypes() == null || requestDTO.getRoomTypes().isEmpty()) {
+            throw new RuntimeException("Room types list cannot be empty");
+        }
+
+        checkForDuplicatesInRequest(requestDTO.getRoomTypes());
+
+        checkForDuplicatesWithExisting(propertyId, requestDTO.getRoomTypes());
+
         List<RoomTypeResponseDTO> createdRoomTypes = new ArrayList<>();
 
         for (CreateRoomTypeRequestDTO roomTypeRequest : requestDTO.getRoomTypes()) {
+            int nextRoomNumber = getNextRoomNumberForFloor(propertyId, roomTypeRequest.getFloor());
+
             RoomType roomType = RoomType.builder()
                     .roomTypeId(propertyRestService.generateRoomTypeId(getPropertyCounter(propertyId), roomTypeRequest.getName(), roomTypeRequest.getFloor()))
                     .name(roomTypeRequest.getName())
@@ -82,9 +92,11 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
 
             List<Room> rooms = new ArrayList<>();
             for (int i = 0; i < roomTypeRequest.getUnit(); i++) {
+                String roomName = String.valueOf(nextRoomNumber + i);
+                
                 Room room = Room.builder()
-                        .roomId(propertyRestService.generateRoomId(property.getPropertyId(), propertyRestService.generateRoomName(roomTypeRequest.getFloor(), i + 1)))
-                        .name(propertyRestService.generateRoomName(roomTypeRequest.getFloor(), i + 1))
+                        .roomId(propertyRestService.generateRoomId(property.getPropertyId(), roomName))
+                        .name(roomName)
                         .roomType(savedRoomType)
                         .availabilityStatus(1)
                         .activeRoom(1)
@@ -117,5 +129,58 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
 
         propertyRepository.save(property);
         return createdRoomTypes;
+    }
+
+    private void checkForDuplicatesInRequest(List<CreateRoomTypeRequestDTO> roomTypes) {
+        for (int i = 0; i < roomTypes.size(); i++) {
+            CreateRoomTypeRequestDTO current = roomTypes.get(i);
+            
+            for (int j = i + 1; j < roomTypes.size(); j++) {
+                CreateRoomTypeRequestDTO other = roomTypes.get(j);
+                
+                if (current.getName().equalsIgnoreCase(other.getName()) && 
+                    current.getFloor() == other.getFloor()) {
+                    throw new RuntimeException(
+                        String.format("Duplicate room type found in request: '%s' on floor %d appears multiple times", 
+                            current.getName(), current.getFloor())
+                    );
+                }
+            }
+        }
+    }
+
+    private void checkForDuplicatesWithExisting(String propertyId, List<CreateRoomTypeRequestDTO> newRoomTypes) {
+        List<RoomType> existingRoomTypes = roomTypeRepository.findByPropertyPropertyId(propertyId);
+        
+        for (CreateRoomTypeRequestDTO newRoomType : newRoomTypes) {
+            for (RoomType existingRoomType : existingRoomTypes) {
+                if (newRoomType.getName().equalsIgnoreCase(existingRoomType.getName()) && 
+                    newRoomType.getFloor() == existingRoomType.getFloor()) {
+                    throw new RuntimeException(
+                        String.format("Room type '%s' on floor %d already exists in property %s", 
+                            newRoomType.getName(), newRoomType.getFloor(), propertyId)
+                    );
+                }
+            }
+        }
+    }
+
+    private int getNextRoomNumberForFloor(String propertyId, int floor) {
+        List<Room> existingRooms = roomRepository.findByRoomType_Property_PropertyIdAndRoomType_Floor(propertyId, floor);
+        
+        int maxRoomNumber = floor * 100;
+        
+        for (Room room : existingRooms) {
+            try {
+                int roomNumber = Integer.parseInt(room.getName());
+                if (roomNumber > maxRoomNumber) {
+                    maxRoomNumber = roomNumber;
+                }
+            } catch (NumberFormatException e) {
+                continue;
+            }
+        }
+        
+        return maxRoomNumber + 1;
     }
 }

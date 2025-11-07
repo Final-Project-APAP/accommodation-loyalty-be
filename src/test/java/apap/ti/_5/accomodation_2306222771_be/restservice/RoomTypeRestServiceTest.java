@@ -285,25 +285,6 @@ class RoomTypeRestServiceTest {
     }
 
     @Test
-    void testAddRoomTypesToProperty_EmptyRoomTypesList() {
-        AddRoomTypesToPropertyRequestDTO request = AddRoomTypesToPropertyRequestDTO.builder()
-                .propertyId("HOT-ABC123-001")
-                .roomTypes(new ArrayList<>())
-                .build();
-
-        when(propertyRepository.findById("HOT-ABC123-001")).thenReturn(Optional.of(testProperty));
-
-        List<RoomTypeResponseDTO> result = roomTypeRestService.addRoomTypesToProperty("HOT-ABC123-001", request);
-
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
-        
-        verify(propertyRepository).findById("HOT-ABC123-001");
-        verify(roomTypeRepository, never()).save(any());
-        verify(roomRepository, never()).saveAll(any());
-    }
-
-    @Test
     void testAddRoomTypesToProperty_LargeUnitNumber() {
         CreateRoomTypeRequestDTO roomTypeRequest = CreateRoomTypeRequestDTO.builder()
                 .name("Economy")

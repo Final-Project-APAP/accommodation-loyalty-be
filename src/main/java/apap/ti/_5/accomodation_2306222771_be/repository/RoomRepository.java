@@ -11,4 +11,7 @@ public interface RoomRepository extends JpaRepository<Room, String> {
     List<Room> findAll();
 
     List<Room> findByRoomTypeRoomTypeId(String roomTypeId);
+
+    List<Room> findByRoomType_Property_PropertyIdAndRoomType_Floor(String propertyId, int floor);
+
 }

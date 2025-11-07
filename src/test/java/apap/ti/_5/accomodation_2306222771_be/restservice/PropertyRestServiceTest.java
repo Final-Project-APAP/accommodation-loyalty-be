@@ -526,7 +526,7 @@ class PropertyRestServiceTest {
         String result = propertyRestService.generatePropertyId(1, ownerId);
 
         assertTrue(result.startsWith("HOT-"));
-        assertTrue(result.contains("12D3"));
+        assertTrue(result.contains("4000"));
         assertTrue(result.endsWith("-001"));
     }
 
@@ -537,7 +537,7 @@ class PropertyRestServiceTest {
         String result = propertyRestService.generatePropertyId(2, ownerId);
 
         assertTrue(result.startsWith("VIL-"));
-        assertTrue(result.contains("12D3"));
+        assertTrue(result.contains("4000"));
     }
 
     @Test
@@ -547,7 +547,7 @@ class PropertyRestServiceTest {
         String result = propertyRestService.generatePropertyId(3, ownerId);
 
         assertTrue(result.startsWith("APT-"));
-        assertTrue(result.contains("12D3"));
+        assertTrue(result.contains("4000"));
     }
 
     @Test
@@ -557,7 +557,7 @@ class PropertyRestServiceTest {
         String result = propertyRestService.generatePropertyId(99, ownerId);
 
         assertTrue(result.startsWith("OTH-"));
-        assertTrue(result.contains("12D3"));
+        assertTrue(result.contains("4000"));
     }
 
     @Test
