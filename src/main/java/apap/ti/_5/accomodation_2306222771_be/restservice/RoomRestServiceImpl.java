@@ -30,6 +30,10 @@ public class RoomRestServiceImpl implements RoomRestService {
 
         Room room = roomRepository.findById(requestDTO.getRoomId())
             .orElseThrow(() -> new RuntimeException("Room with ID " + requestDTO.getRoomId() + " not found"));
+        
+        if (room.getActiveRoom() == 0) {
+            throw new RuntimeException("Room is not active");
+        }
 
         for (AccommodationBooking booking : room.getListAccommodationBooking()) {
             LocalDateTime bookingCheckIn = booking.getCheckInDate();
