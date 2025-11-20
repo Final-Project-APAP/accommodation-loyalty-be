@@ -1,9 +1,11 @@
 spring:
+  main:
+    allow-circular-references: true
   application:
     name: accomodation-be
     
   profiles:
-    active: dev
+    active: ${SPRING_PROFILES_ACTIVE}
 
   mvc:
     hiddenmethod:
@@ -13,3 +15,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+accomodation-be:
+  app:
+    jwtSecret: "${JWT_SECRET_KEY}"
+    jwtExpirationMs: 86400000
