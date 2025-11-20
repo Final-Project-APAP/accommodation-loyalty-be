@@ -69,7 +69,7 @@ jacocoTestReport {
 
 bootJar {
     archiveFileName = "${project.name}-${project.version}.jar"
-    mainClass = 'apap.ti._5.accomodation_2306222771_be.Accommodation2306222771BeApplication'
+    mainClass = 'apap.ti._5.accomodation_2306222771_be.Accomodation2306222771BeApplication'
 }
 
 // Disable the plain jar task if you only want the executable jar
