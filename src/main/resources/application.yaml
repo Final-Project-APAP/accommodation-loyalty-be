@@ -20,3 +20,8 @@ accomodation-be:
   app:
     jwtSecret: "${JWT_SECRET_KEY}"
     jwtExpirationMs: 86400000
+
+profile:
+  service:
+    url: http://localhost:8080
+    validate-endpoint: /api/v1/auth/validate
