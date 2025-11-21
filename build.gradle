@@ -72,7 +72,7 @@ bootJar {
     mainClass = 'apap.ti._5.accomodation_2306222771_be.Accomodation2306222771BeApplication'
 }
 
-// Disable the plain jar task if you only want the executable jar
+// Disable the plain jar task if you only want the executable jar 
 jar {
     enabled = false
     archiveClassifier = ''
