@@ -17,3 +17,4 @@ spec:
                 name: accommodation-service
                 port:
                   number: 80
+                  
