@@ -1,0 +1,16 @@
+services:
+  accomodation-be:
+    image: postgres:17.5-alpine
+    ports:
+      - '35003:5432'
+    restart: 'no'
+    environment:
+      - POSTGRES_USER=${DEV_USERNAME}
+      - POSTGRES_PASSWORD=${DEV_PASSWORD}
+      - POSTGRES_DB=${DATABASE_NAME}
+    volumes:
+      - accomodation-be:/var/lib/postgresql/data
+
+volumes:
+  accomodation-be:
+    driver: local
