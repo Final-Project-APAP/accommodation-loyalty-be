@@ -1,6 +1,32 @@
 # Praktikum 9
 
-## 1. Bukti screenshot
+## 1. Bukti screenshot deployment
+# Test Login BE-1
+![Login BE 1](https://i.imgur.com/IBbIPan.png)
+
+# Get All Posts BE-1
+![Post BE 1](https://i.imgur.com/vgGJIsE.png)
+
+# Test Login BE-2
+![Login BE 2](https://i.imgur.com/aEjmi96.png)
+
+# Get All Profile BE-2
+![Login BE 1](https://i.imgur.com/pFw3ElW.png)
+
+# Test BE-1 BE-2
+![BE-1 BE-2](https://i.imgur.com/ewDVjTJ.png)
+
+# Test BE-2 BE-1
+![BE-1 BE-1](https://i.imgur.com/ijeuLg0.png)
+
+# Test FE Praktikum
+![FE Praktikum](https://i.imgur.com/UaVdxt6.png)
+
+# Test BE TI
+![BE TI](https://i.imgur.com/p2eCJ7C.png)
+
+# Test FE TI
+![FE TI](https://i.imgur.com/Bq15HO7.png)
 
 ## 2. Pipeline CI/CD
 ![Grafik Pipeline CI/CD](https://i.imgur.com/QDJg7Xv.png)
