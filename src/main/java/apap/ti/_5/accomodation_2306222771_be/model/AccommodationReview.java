@@ -15,27 +15,33 @@ import jakarta.persistence.*;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @Entity
-@Table(name = "review")
-public class Review {
+@Table(name = "accommodation_review")
+public class AccommodationReview {
     @Id
     @GeneratedValue(generator = "system-uuid")
     @Column(name = "review_id", nullable = false, updatable = false)
     private UUID reviewId;
 
-    @Column(name = "accommodation_id", nullable = false)
-    private String accommodationId;
+    @Column(name = "booking_id", nullable = false)
+    private String bookingId;
 
-    @Column(name = "cleanliness", nullable = false)
-    private int cleanliness;
+    @Column(name = "customer_id", nullable = false)
+    private UUID customerId;
 
-    @Column(name = "facility", nullable = false)
-    private int facility;
+    @Column(name = "overall_rating", nullable = false)
+    private double overallRating;
 
-    @Column(name = "service", nullable = false)
-    private int service;
+    @Column(name = "cleanliness_rating", nullable = false)
+    private int cleanlinessRating;
 
-    @Column(name = "value", nullable = false)
-    private int value;
+    @Column(name = "facility_rating", nullable = false)
+    private int facilityRating;
+
+    @Column(name = "service_rating", nullable = false)
+    private int serviceRating;
+
+    @Column(name = "value_rating", nullable = false)
+    private int valueRating;
 
     @Column(name = "comment", nullable = false)
     private String comment;

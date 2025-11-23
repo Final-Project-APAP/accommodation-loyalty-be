@@ -14,6 +14,7 @@ import apap.ti._5.accomodation_2306222771_be.restdto.request.accommodationbookin
 
 import org.springframework.stereotype.Service;
 import java.time.temporal.ChronoUnit;
+import apap.ti._5.accomodation_2306222771_be.security.jwt.JwtUtils;
 
 @Service
 @Transactional
@@ -237,8 +238,15 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     @Override
     @Transactional
     public AccommodationBookingResponseDTO createBooking(CreateAccommodationBookingRequestDTO dto) {
-        RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId()).get();
-        Room room = roomRepository.findById(dto.getRoomId()).get();
+        if (JwtUtils.isCustomer() == false) {
+            throw new RuntimeException("You are not a customer");
+        }
+
+        RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId())
+            .orElseThrow(() -> new RuntimeException("Room Type with ID " + dto.getRoomTypeId() + " not found"));
+    
+        Room room = roomRepository.findById(dto.getRoomId())
+            .orElseThrow(() -> new RuntimeException("Room with ID " + dto.getRoomId() + " not found"));
 
         if (roomType.getProperty().getActiveStatus() == 0) {
             throw new RuntimeException("Property with ID " + roomType.getProperty().getPropertyId() + " is not active");
@@ -272,15 +280,14 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .checkInDate(checkIn)
                 .checkOutDate(checkOut)
                 .status(0)
-                .customerId(dto.getCustomerId())
-                .customerName(dto.getCustomerName())
-                .customerEmail(dto.getCustomerEmail())
+                .customerId(JwtUtils.getCurrentUserId())
+                .customerName(JwtUtils.getCurrentName())
+                .customerEmail(JwtUtils.getCurrentUserEmail())
                 .customerPhone(dto.getCustomerPhone())
                 .isBreakfast(dto.getBreakfast())
                 .refund(0)
                 .capacity(dto.getCapacity())
-                .room(roomRepository.findById(dto.getRoomId())
-                        .orElseThrow(() -> new RuntimeException("Room with ID " + dto.getRoomId() + " not found")))
+                .room(room)
                 .createdDate(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .extraPay(0)
@@ -320,10 +327,18 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     @Override
     @Transactional
     public AccommodationBookingDetailResponseDTO updateAccommodationBooking(UpdateAccommodationBookingRequestDTO dto) {
+        if (JwtUtils.isCustomer() == false) {
+            throw new RuntimeException("You are not a customer");
+        }
+
         AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingId()).get();
 
         if (accommodationBooking == null) {
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " not found");
+        }
+
+        if (!JwtUtils.getCurrentUserId().equals(accommodationBooking.getCustomerId())) {
+            throw new RuntimeException("You are not a customer");
         }
 
         if (accommodationBooking.getStatus() != 0 && accommodationBooking.getStatus() != 1) {
@@ -334,8 +349,11 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " cannot be updated because it has refund or extra pay");
         }
         
-        RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId()).get();
-        Room newRoom = roomRepository.findById(dto.getRoomId()).get();
+        RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId())
+            .orElseThrow(() -> new RuntimeException("Room Type with ID " + dto.getRoomTypeId() + " not found"));
+    
+        Room newRoom = roomRepository.findById(dto.getRoomId())
+            .orElseThrow(() -> new RuntimeException("Room with ID " + dto.getRoomId() + " not found"));
 
         if (dto.getCheckIn().isAfter(dto.getCheckOut()) || dto.getCheckIn().isEqual(dto.getCheckOut())) {
             throw new RuntimeException("Check-in date must be before check-out date");
@@ -403,7 +421,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         accommodationBooking.setCheckInDate(checkIn);
         accommodationBooking.setCheckOutDate(checkOut);
         accommodationBooking.setStatus(status);
-        accommodationBooking.setCustomerId(dto.getCustomerId());
+        accommodationBooking.setCustomerId(JwtUtils.getCurrentUserId());
         accommodationBooking.setCustomerName(dto.getCustomerName());
         accommodationBooking.setCustomerEmail(dto.getCustomerEmail());
         accommodationBooking.setCustomerPhone(dto.getCustomerPhone());

@@ -10,6 +10,8 @@ import apap.ti._5.accomodation_2306222771_be.repository.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.property.PropertyDetailForRoomTypeDTO;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.roomtype.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.roomtype.*;
+import apap.ti._5.accomodation_2306222771_be.security.jwt.JwtUtils;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -55,8 +57,20 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
     @Override
     @Transactional
     public List<RoomTypeResponseDTO> addRoomTypesToProperty(String propertyId, AddRoomTypesToPropertyRequestDTO requestDTO) {
+        if (!JwtUtils.isSuperAdmin() && !JwtUtils.isAccommodationOwner()) {
+            throw new RuntimeException("Access denied: Only accommodation owners and super admins can add room types to properties");
+        }
+
+       
+
         Property property = propertyRepository.findById(propertyId)
             .orElseThrow(() -> new RuntimeException("Property with ID " + propertyId + " not found"));
+
+        UUID propertyOwnerId = property.getOwnerId();
+
+        if (JwtUtils.isAccommodationOwner() && !JwtUtils.getCurrentUserId().equals(propertyOwnerId)) {
+            throw new RuntimeException("Access denied: You do not own this property");
+        }
 
         if (property.getActiveStatus() == 0) {
             throw new RuntimeException("Property is not active");

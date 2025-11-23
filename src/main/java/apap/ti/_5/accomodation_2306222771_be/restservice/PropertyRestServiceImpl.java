@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.cache.annotation.Cacheable;
 import lombok.extern.slf4j.Slf4j;
+import apap.ti._5.accomodation_2306222771_be.security.jwt.JwtUtils;
 
 @Service
 @Slf4j
@@ -146,12 +147,24 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public PropertyResponseDTO createPropertyWithRoomType(CreatePropertyRequestDTO request) {
+        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false) {
+            throw new RuntimeException("Access denied: Only accommodation owners and super admins can create properties");
+        }
+
         int totalRoom = request.getRoomTypes().stream()
                 .mapToInt(CreateRoomTypeRequestDTO::getUnit)
                 .sum();
 
+        UUID ownerId;
+
+        if (JwtUtils.isSuperAdmin()) {
+            ownerId = request.getOwnerId();
+        } else {
+            ownerId = JwtUtils.getCurrentUserId();
+        }
+        
         Property newProperty = Property.builder()
-                .propertyId(generatePropertyId(request.getType(), request.getOwnerId()))
+                .propertyId(generatePropertyId(request.getType(), ownerId))
                 .propertyName(request.getPropertyName())
                 .type(request.getType())
                 .address(request.getAddress())
@@ -161,7 +174,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 .updatedDate(LocalDateTime.now())
                 .listRoomType(new ArrayList<>())
                 .ownerName(request.getOwnerName())
-                .ownerId(request.getOwnerId())
+                .ownerId(ownerId)
                 .income(0)
                 .activeStatus(1)
                 .totalRoom(totalRoom)
@@ -235,6 +248,10 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     public PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO request) {
         Property existingProperty = propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
 
+        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false && JwtUtils.getCurrentUserId() != existingProperty.getOwnerId()) {
+            throw new RuntimeException("Access denied: Only accommodation owners and super admins can update properties");
+        }
+
         if (existingProperty.getActiveStatus() == 0) {
             throw new RuntimeException("Property is not active");
         }
@@ -262,12 +279,17 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public PropertyResponseDTO deletePropertyById(String id) {
+        Property property = propertyRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Property not found"));
+
+        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false && JwtUtils.getCurrentUserId() != property.getOwnerId()) {
+            throw new RuntimeException("Access denied: Only accommodation owners and super admins can update properties");
+        }
+
         if (hasActiveBookings(id)) {
             throw new RuntimeException("Cannot delete property. There are active bookings.");
         }
 
-        Property property = propertyRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Property not found"));
 
         if (property.getActiveStatus() == 0) {
             throw new RuntimeException("Property is not active");
