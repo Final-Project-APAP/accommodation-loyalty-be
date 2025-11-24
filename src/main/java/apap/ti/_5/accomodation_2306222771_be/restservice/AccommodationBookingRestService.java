@@ -39,7 +39,7 @@ public interface AccommodationBookingRestService {
 
     AccommodationBookingDetailResponseDTO cancelAccommodationBooking(PaymentStatusAccommodationBookingDTO dto);
 
-    AccommodationBookingDetailResponseDTO refundAccommodationBooking(PaymentStatusAccommodationBookingDTO dto);
+    // AccommodationBookingDetailResponseDTO refundAccommodationBooking(PaymentStatusAccommodationBookingDTO dto);
 
     AccommodationBookingDetailResponseDTO checkPaymentAccommodationBooking(PaymentStatusAccommodationBookingDTO dto);
 

@@ -424,8 +424,8 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             } 
             else if (newTotalPrice < oldTotalPrice) {
                 // Harga turun → ada refund
-                refund = oldTotalPrice - newTotalPrice;
-                status = 3; // Request refund
+                // refund = oldTotalPrice - newTotalPrice;
+                // status = 3; // Request refund
             }
             // Jika sama, tidak ada perubahan
         }
@@ -527,39 +527,39 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         return convertToDetailDto(accommodationBooking);
     }
 
-    @Override
-    public AccommodationBookingDetailResponseDTO refundAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
-        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingAccommmodationId()).get();
+    // @Override
+    // public AccommodationBookingDetailResponseDTO refundAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
+    //     AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(dto.getBookingAccommmodationId()).get();
 
-        if (accommodationBooking == null) {
-            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
-        }
+    //     if (accommodationBooking == null) {
+    //         throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " not found");
+    //     }
 
-        if (accommodationBooking.getStatus() != 3) {
-            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " cannot be refunded because its status is not request refund");
-        }
+    //     if (accommodationBooking.getStatus() != 3) {
+    //         throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingAccommmodationId() + " cannot be refunded because its status is not request refund");
+    //     }
 
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime checkInDate = accommodationBooking.getCheckInDate();
-        if (now.equals(checkInDate) || now.isAfter(checkInDate)) { //kalo udah checkInDate
-            accommodationBooking.setStatus(4);
-        } 
+    //     LocalDateTime now = LocalDateTime.now();
+    //     LocalDateTime checkInDate = accommodationBooking.getCheckInDate();
+    //     if (now.equals(checkInDate) || now.isAfter(checkInDate)) { //kalo udah checkInDate
+    //         accommodationBooking.setStatus(4);
+    //     } 
 
-        else {
-            accommodationBooking.setStatus(1); //kalo belom checkInDate
-        }
+    //     else {
+    //         accommodationBooking.setStatus(1); //kalo belom checkInDate
+    //     }
 
-        accommodationBooking.setUpdatedAt(LocalDateTime.now());
+    //     accommodationBooking.setUpdatedAt(LocalDateTime.now());
 
-        Property property = getPropertyFromRoom(accommodationBooking.getRoom());
-        int propertyIncome = property.getIncome();
+    //     Property property = getPropertyFromRoom(accommodationBooking.getRoom());
+    //     int propertyIncome = property.getIncome();
 
-        property.setIncome(propertyIncome - accommodationBooking.getRefund());
-        accommodationBooking.setRefund(0);
-        accommodationBookingRepository.save(accommodationBooking);
-        propertyRepository.save(property);
-        return convertToDetailDto(accommodationBooking);
-    }
+    //     property.setIncome(propertyIncome - accommodationBooking.getRefund());
+    //     accommodationBooking.setRefund(0);
+    //     accommodationBookingRepository.save(accommodationBooking);
+    //     propertyRepository.save(property);
+    //     return convertToDetailDto(accommodationBooking);
+    // }
 
     @Override
     public AccommodationBookingDetailResponseDTO checkPaymentAccommodationBooking(PaymentStatusAccommodationBookingDTO dto) {
@@ -580,21 +580,21 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 break;
                 
             case 1: //paid
-                if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
-                    accommodationBooking.setStatus(4); // Done
-                    accommodationBooking.setUpdatedAt(LocalDateTime.now());
-                    accommodationBookingRepository.save(accommodationBooking);
-                    return convertToDetailDto(accommodationBooking);
-                }
+                // if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
+                //     accommodationBooking.setStatus(4); // Done
+                //     accommodationBooking.setUpdatedAt(LocalDateTime.now());
+                //     accommodationBookingRepository.save(accommodationBooking);
+                //     return convertToDetailDto(accommodationBooking);
+                // }
                 break;
                 
             case 2: //cancelled
                 break;
                 
             case 3: //request Refund
-                if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
-                    return refundAccommodationBooking(dto);
-                }
+                // if (now.equals(checkInDate) || now.isAfter(checkInDate)) {
+                //     return refundAccommodationBooking(dto);
+                // }
                 break;
             case 4: //done
                 break;

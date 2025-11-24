@@ -23,6 +23,8 @@ public interface PropertyRestService {
 
     List<PropertyResponseDTO> getPropertyByTypeAndActiveStatus(int type, int activeStatus);
 
+    List<PropertyResponseDTO> getPropertyByProvince(int province);
+
     PropertyDetailResponseDTO getPropertyById(String id);
 
     PropertyResponseDTO createPropertyWithRoomType(CreatePropertyRequestDTO createPropertyRequestDTO);

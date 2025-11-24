@@ -166,7 +166,7 @@ public class PropertyRestControllerTest {
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(null, null, null);
+            controller.getAllProperties(null, null, null, null);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -189,7 +189,7 @@ public class PropertyRestControllerTest {
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(type, null, null);
+            controller.getAllProperties(type, null, null, null);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -209,7 +209,7 @@ public class PropertyRestControllerTest {
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(null, activeStatus, null);
+            controller.getAllProperties(null, activeStatus, null, null);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -229,7 +229,7 @@ public class PropertyRestControllerTest {
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(null, null, search);
+            controller.getAllProperties(null, null, search, null);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -252,7 +252,7 @@ public class PropertyRestControllerTest {
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(type, activeStatus, search);
+            controller.getAllProperties(type, activeStatus, search, null);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -268,7 +268,7 @@ public class PropertyRestControllerTest {
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(null, null, null);
+            controller.getAllProperties(null, null, null, null);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -847,7 +847,7 @@ public class PropertyRestControllerTest {
         when(propertyRestService.getAllProperty()).thenReturn(Arrays.asList(mockPropertyResponse));
 
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(null, null, null);
+            controller.getAllProperties(null, null, null, null);
 
         BaseResponseDTO<List<PropertyResponseDTO>> body = response.getBody();
         assertNotNull(body);
@@ -871,7 +871,7 @@ public class PropertyRestControllerTest {
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(type, activeStatus, search);
+            controller.getAllProperties(type, activeStatus, search, null);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -936,7 +936,7 @@ public class PropertyRestControllerTest {
         when(propertyRestService.getAllProperty()).thenReturn(Collections.emptyList());
         
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            newController.getAllProperties(null, null, null);
+            newController.getAllProperties(null, null, null, null);
         
         assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(propertyRestService).getAllProperty();

@@ -95,6 +95,19 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     }
 
     @Override
+    public List<PropertyResponseDTO> getPropertyByProvince(int province) {
+        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findByProvince(province).stream()
+            .map(this::convertToDto)
+            .collect(Collectors.toList()));
+        
+        if (properties.isEmpty()) {
+            return null;
+        }
+
+        return properties;
+    }
+
+    @Override
     public List<PropertyResponseDTO> getPropertyByStatus(int activeStatus) {
         List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findByActiveStatus(activeStatus).stream()
             .map(this::convertToDto)

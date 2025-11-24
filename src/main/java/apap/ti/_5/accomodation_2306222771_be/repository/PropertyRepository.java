@@ -22,6 +22,8 @@ public interface PropertyRepository extends JpaRepository<Property, String> {
 
     List<Property> findByActiveStatus(int activeStatus);
 
+    List<Property> findByProvince(int province);
+
     @Query("SELECT u FROM Property u WHERE " +
            "LOWER(u.propertyName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
            "LOWER(u.propertyId) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")

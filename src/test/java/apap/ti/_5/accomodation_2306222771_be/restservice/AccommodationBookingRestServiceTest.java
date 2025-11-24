@@ -663,62 +663,62 @@ class AccommodationBookingRestServiceTest {
         assertNotNull(result);
     }
 
-    @Test
-    void testRefundAccommodationBooking() {
-        testBooking.setRefund(100000);
-        testBooking.setStatus(3);
-        PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
-                .bookingAccommmodationId("BOOK-001")
-                .build();
+    // @Test
+    // void testRefundAccommodationBooking() {
+    //     testBooking.setRefund(100000);
+    //     testBooking.setStatus(3);
+    //     PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
+    //             .bookingAccommmodationId("BOOK-001")
+    //             .build();
 
-        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
-        when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
-        when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
+    //     when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
+    //     when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
+    //     when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
-        AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.refundAccommodationBooking(dto);
+    //     AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.refundAccommodationBooking(dto);
 
-        assertNotNull(result);
-        verify(accommodationBookingRepository).save(any(AccommodationBooking.class));
-        verify(propertyRepository).save(any(Property.class));
-    }
+    //     assertNotNull(result);
+    //     verify(accommodationBookingRepository).save(any(AccommodationBooking.class));
+    //     verify(propertyRepository).save(any(Property.class));
+    // }
 
-    @Test
-    void testRefundAccommodationBooking_BeforeCheckIn() {
-        testBooking.setRefund(50000);
-        testBooking.setStatus(3);
-        testBooking.setCheckInDate(LocalDateTime.now().plusDays(1)); // Future check-in
+    // @Test
+    // void testRefundAccommodationBooking_BeforeCheckIn() {
+    //     testBooking.setRefund(50000);
+    //     testBooking.setStatus(3);
+    //     testBooking.setCheckInDate(LocalDateTime.now().plusDays(1)); // Future check-in
         
-        PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
-                .bookingAccommmodationId("BOOK-001")
-                .build();
+    //     PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
+    //             .bookingAccommmodationId("BOOK-001")
+    //             .build();
 
-        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
-        when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
-        when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
+    //     when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
+    //     when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
+    //     when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
-        AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.refundAccommodationBooking(dto);
+    //     AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.refundAccommodationBooking(dto);
 
-        assertNotNull(result);
-    }
+    //     assertNotNull(result);
+    // }
 
-    @Test
-    void testRefundAccommodationBooking_AfterCheckIn() {
-        testBooking.setRefund(50000);
-        testBooking.setStatus(3);
-        testBooking.setCheckInDate(LocalDateTime.now().minusDays(1)); // Past check-in
+    // @Test
+    // void testRefundAccommodationBooking_AfterCheckIn() {
+    //     testBooking.setRefund(50000);
+    //     testBooking.setStatus(3);
+    //     testBooking.setCheckInDate(LocalDateTime.now().minusDays(1)); // Past check-in
         
-        PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
-                .bookingAccommmodationId("BOOK-001")
-                .build();
+    //     PaymentStatusAccommodationBookingDTO dto = PaymentStatusAccommodationBookingDTO.builder()
+    //             .bookingAccommmodationId("BOOK-001")
+    //             .build();
 
-        when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
-        when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
-        when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
+    //     when(accommodationBookingRepository.findByBookingId("BOOK-001")).thenReturn(Optional.of(testBooking));
+    //     when(accommodationBookingRepository.save(any(AccommodationBooking.class))).thenReturn(testBooking);
+    //     when(propertyRepository.save(any(Property.class))).thenReturn(testProperty);
 
-        AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.refundAccommodationBooking(dto);
+    //     AccommodationBookingDetailResponseDTO result = accommodationBookingRestService.refundAccommodationBooking(dto);
 
-        assertNotNull(result);
-    }
+    //     assertNotNull(result);
+    // }
 
     @Test
     void testCheckPaymentAccommodationBooking() {
