@@ -32,8 +32,8 @@ public class PurchasedCoupon {
     private UUID couponId;
 
     @Column(name = "purchased_date", nullable = false, updatable = false)
-    private LocalDateTime purchase;
+    private LocalDateTime purchasedDate;
 
-    @Column(name = "updated_date", nullable = false)
-    private LocalDateTime updatedDate;
+    @Column(name = "used_date", nullable = true)
+    private LocalDateTime usedDate;
 }

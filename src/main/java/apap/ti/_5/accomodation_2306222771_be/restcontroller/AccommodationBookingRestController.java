@@ -235,7 +235,7 @@ public class AccommodationBookingRestController {
         }
     }
 
-    @PostMapping(BOOKING_PAY)
+    @PutMapping(BOOKING_PAY)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> payBooking(
             @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
 
@@ -257,7 +257,7 @@ public class AccommodationBookingRestController {
         }
     }
 
-    @PostMapping(BOOKING_CANCEL)
+    @PutMapping(BOOKING_CANCEL)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> cancelBooking(
             @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
 
@@ -279,7 +279,7 @@ public class AccommodationBookingRestController {
         }
     }
 
-    @PostMapping(BOOKING_REFUND)
+    @PutMapping(BOOKING_REFUND)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> refundBooking(
             @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
         var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();

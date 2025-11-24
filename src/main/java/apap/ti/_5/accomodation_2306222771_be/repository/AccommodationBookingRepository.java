@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import java.util.UUID;
+
 public interface AccommodationBookingRepository extends JpaRepository<AccommodationBooking, Integer> {
     @Override
     List<AccommodationBooking> findAll();
@@ -35,4 +37,14 @@ public interface AccommodationBookingRepository extends JpaRepository<Accommodat
            "LOWER(u.bookingId) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
            "LOWER(u.room.roomType.property.propertyName) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
     List<AccommodationBooking> findBookingBySearch(@Param("searchTerm") String searchTerm);
+
+    List<AccommodationBooking> findByCustomerIdOrderByCreatedDateDesc(UUID customerId);
+
+       @Query("SELECT ab FROM AccommodationBooking ab " +
+           "JOIN ab.room r " +
+           "JOIN r.roomType rt " +
+           "JOIN rt.property p " +
+           "WHERE p.ownerId = :ownerId " +
+           "ORDER BY ab.createdDate DESC")
+       List<AccommodationBooking> findByPropertyOwnerId(@Param("ownerId") UUID ownerId);
 }

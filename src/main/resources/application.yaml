@@ -15,6 +15,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+      
+app:
+  api-key: "${API_KEY_VALUE}"
 
 accomodation-be:
   app:

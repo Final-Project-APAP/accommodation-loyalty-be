@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -31,6 +32,17 @@ public class CreateAccommodationBookingRequestDTO {
 
     @NotNull(message = "Check out date is required")
     private LocalDate checkOut;
+
+    @NotNull(message = "Customer ID is required")
+    private UUID customerId;
+
+    @NotNull(message = "Customer name is required")
+    @Size(max = 100, message = "Customer name must not exceed 100 characters")
+    private String customerName;
+
+    @NotNull(message = "Customer email is required")
+    @Email(message = "Customer email must be a valid email address")
+    private String customerEmail;
 
     @NotNull(message = "Customer phone number is required")
     @Size(min = 10, max = 15, message = "Customer phone number must be between 10 and 15 digits")

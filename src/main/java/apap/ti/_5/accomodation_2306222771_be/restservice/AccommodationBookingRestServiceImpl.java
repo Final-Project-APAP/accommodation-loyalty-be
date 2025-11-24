@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import java.time.temporal.ChronoUnit;
 import apap.ti._5.accomodation_2306222771_be.security.jwt.JwtUtils;
 
+import java.util.UUID;
+
 @Service
 @Transactional
 public class AccommodationBookingRestServiceImpl implements AccommodationBookingRestService {
@@ -35,7 +37,18 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
     @Override
     public List<AccommodationBookingResponseDTO> getAllAccommodationBooking() {
         List<AccommodationBookingResponseDTO> bookings = new ArrayList<>();
-        for (AccommodationBooking accommodationBooking : accommodationBookingRepository.findAll()) {
+        List<AccommodationBooking> listAccommodationBooking;
+
+        if (JwtUtils.isSuperAdmin()) {
+            listAccommodationBooking = accommodationBookingRepository.findAll();
+        } else if (JwtUtils.isAccommodationOwner()) {
+            UUID propertyOwnerId = JwtUtils.getCurrentUserId();
+            listAccommodationBooking = accommodationBookingRepository.findByPropertyOwnerId(propertyOwnerId);
+        } else {
+            UUID customerId = JwtUtils.getCurrentUserId();
+            listAccommodationBooking = accommodationBookingRepository.findByCustomerIdOrderByCreatedDateDesc(customerId);
+        }
+        for (AccommodationBooking accommodationBooking : listAccommodationBooking) {
             bookings.add(convertToDto(accommodationBooking));
         }
 
@@ -280,9 +293,9 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .checkInDate(checkIn)
                 .checkOutDate(checkOut)
                 .status(0)
-                .customerId(JwtUtils.getCurrentUserId())
-                .customerName(JwtUtils.getCurrentName())
-                .customerEmail(JwtUtils.getCurrentUserEmail())
+                .customerId(dto.getCustomerId())
+                .customerName(dto.getCustomerName())
+                .customerEmail(dto.getCustomerEmail())
                 .customerPhone(dto.getCustomerPhone())
                 .isBreakfast(dto.getBreakfast())
                 .refund(0)
@@ -421,7 +434,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         accommodationBooking.setCheckInDate(checkIn);
         accommodationBooking.setCheckOutDate(checkOut);
         accommodationBooking.setStatus(status);
-        accommodationBooking.setCustomerId(JwtUtils.getCurrentUserId());
+        accommodationBooking.setCustomerId(dto.getCustomerId());
         accommodationBooking.setCustomerName(dto.getCustomerName());
         accommodationBooking.setCustomerEmail(dto.getCustomerEmail());
         accommodationBooking.setCustomerPhone(dto.getCustomerPhone());

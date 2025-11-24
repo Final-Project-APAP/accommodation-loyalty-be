@@ -235,7 +235,7 @@ public class PropertyRestController {
         }
     }
 
-    @PostMapping(UPDATE_ROOM_SUBMIT)
+    @PutMapping(UPDATE_ROOM_SUBMIT)
     public ResponseEntity<BaseResponseDTO<List<RoomTypeResponseDTO>>> addRoomTypesToProperty(
             @Valid @RequestBody AddRoomTypesToPropertyRequestDTO dto,
             BindingResult bindingResult) {

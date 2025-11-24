@@ -37,6 +37,6 @@ public class Coupon {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
-    @Column(name = "updated_date", nullable = false)
+    @Column(name = "updated_date", nullable = true)
     private LocalDateTime updatedDate;
 }

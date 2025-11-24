@@ -39,3 +39,8 @@ spec:
                 secretKeyRef:
                   name: accomodation-secret
                   key: JWT_SECRET_KEY
+            - name: API_KEY_VALUE
+              valueFrom:
+                secretKeyRef:
+                  name: accomodation-secret
+                  key: API_KEY_VALUE
