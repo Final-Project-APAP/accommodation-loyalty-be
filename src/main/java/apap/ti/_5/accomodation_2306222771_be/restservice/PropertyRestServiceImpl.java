@@ -177,7 +177,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         }
         
         Property newProperty = Property.builder()
-                .propertyId(generatePropertyId(request.getType(), ownerId))
+                .propertyId(UUID.randomUUID().toString())
                 .propertyName(request.getPropertyName())
                 .type(request.getType())
                 .address(request.getAddress())
@@ -203,7 +203,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             int nextRoomNumber = getNextRoomNumberForFloor(savedProperty.getPropertyId(), roomTypeDTO.getFloor());
             
             RoomType roomType = RoomType.builder()
-                    .roomTypeId(generateRoomTypeId(getPropertyCounter(savedProperty.getPropertyId()), roomTypeDTO.getName(), roomTypeDTO.getFloor()))
+                    .roomTypeId(UUID.randomUUID().toString())
                     .name(roomTypeDTO.getName())
                     .price(roomTypeDTO.getPrice())
                     .description(roomTypeDTO.getDescription())

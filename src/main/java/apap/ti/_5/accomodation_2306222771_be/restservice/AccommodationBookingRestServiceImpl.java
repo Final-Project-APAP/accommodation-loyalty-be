@@ -289,7 +289,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
         }
 
         AccommodationBooking accommodationBooking = AccommodationBooking.builder()
-                .bookingId(generateBookingId(dto.getRoomId(), LocalDateTime.now()))
+                .bookingId(UUID.randomUUID().toString())
                 .checkInDate(checkIn)
                 .checkOutDate(checkOut)
                 .status(0)

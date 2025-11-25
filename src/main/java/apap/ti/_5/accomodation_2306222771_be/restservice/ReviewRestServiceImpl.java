@@ -59,7 +59,7 @@ public class ReviewRestServiceImpl implements ReviewRestService {
             throw new RuntimeException("Access denied: You can only create reviews for your own bookings");
         }
 
-        if (accommodationBooking.getStatus() != 4) {
+        if (accommodationBooking.getStatus() != 1 || accommodationBooking.getCheckOutDate() == null || accommodationBooking.getCheckOutDate().isAfter(LocalDateTime.now())) {
             throw new RuntimeException("Cannot create review: Booking must be completed to leave a review");
         }
 

@@ -69,7 +69,9 @@ public class WebSecurityConfig {
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN", "CUSTOMER")
                 
                 // ✅ Booking endpoints
-                .requestMatchers(HttpMethod.POST, "/api/bookings/create", "/api/bookings/create/**")
+                .requestMatchers(HttpMethod.POST, "/api/bookings/create")
+                    .hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.GET, "/api/bookings/create/**")
                     .hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.PUT, "/api/bookings/update", "/api/bookings/update/**")
                     .hasRole("CUSTOMER")
