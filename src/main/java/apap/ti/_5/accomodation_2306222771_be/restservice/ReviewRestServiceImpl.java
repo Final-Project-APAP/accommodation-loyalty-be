@@ -29,6 +29,9 @@ public class ReviewRestServiceImpl implements ReviewRestService {
             return null;
         }
 
+        AccommodationBooking accommodationBooking = accommodationBookingRepository.findByBookingId(accommodationReview.getBookingId())
+            .orElseThrow(() -> new RuntimeException("Accommodation booking with ID " + accommodationReview.getBookingId() + " not found"));
+
         return ReviewResponseDTO.builder()
             .reviewId(accommodationReview.getReviewId().toString())
             .accommodationId(accommodationReview.getBookingId())
@@ -39,6 +42,8 @@ public class ReviewRestServiceImpl implements ReviewRestService {
             .value(accommodationReview.getValueRating())
             .comment(accommodationReview.getComment())
             .createdDate(accommodationReview.getCreatedDate())
+            .customerId(JwtUtils.getCurrentUserId().toString())
+            .propertyId(accommodationBooking.getRoom().getRoomType().getProperty().getPropertyId())
             .build();
     }
 
@@ -61,6 +66,10 @@ public class ReviewRestServiceImpl implements ReviewRestService {
 
         if (accommodationBooking.getStatus() != 1 || accommodationBooking.getCheckOutDate() == null || accommodationBooking.getCheckOutDate().isAfter(LocalDateTime.now())) {
             throw new RuntimeException("Cannot create review: Booking must be completed to leave a review");
+        }
+
+        if (accommodationReviewRepository.findByBookingId(createReviewRequestDTO.getBookingId()) != null) {
+            throw new RuntimeException("Review for booking ID " + createReviewRequestDTO.getBookingId() + " already exists");
         }
 
         Double overallRate = (

@@ -237,7 +237,7 @@ public class AccommodationBookingRestController {
 
     @PutMapping(BOOKING_PAY)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> payBooking(
-            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
+            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto, @RequestHeader("x-api-key") String apiKey) {
 
         var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
 
@@ -259,7 +259,7 @@ public class AccommodationBookingRestController {
 
     @PutMapping(BOOKING_CANCEL)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> cancelBooking(
-            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
+            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto, @RequestHeader("x-api-key") String apiKey) {
 
         var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
 

@@ -56,11 +56,17 @@ public class WebSecurityConfig {
                 // ✅ Property endpoints
                 .requestMatchers(HttpMethod.POST, "/api/property/create")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/property/update", "/api/property/update/**")
+                
+                // ✅ ADD: GET untuk fetch property detail untuk update
+                .requestMatchers(HttpMethod.GET, "/api/property/update/**")
+                    .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/property/update")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/property/delete", "/api/property/delete/**")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/property/updateroom", "/api/property/updateroom/**")
+                .requestMatchers(HttpMethod.GET, "/api/property/updateroom/**")
+                    .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/property/updateroom")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/property/maintenance/**")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
@@ -73,6 +79,14 @@ public class WebSecurityConfig {
                     .hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.GET, "/api/bookings/create/**")
                     .hasRole("CUSTOMER")
+                
+                // ✅ ADD: GET untuk fetch booking detail untuk update
+                .requestMatchers(HttpMethod.GET, "/api/bookings/update/**")
+                    .hasRole("CUSTOMER")
+
+                .requestMatchers(HttpMethod.GET, "/api/bookings/chart**")
+                    .hasRole("ACCOMMODATION_OWNER")
+                
                 .requestMatchers(HttpMethod.PUT, "/api/bookings/update", "/api/bookings/update/**")
                     .hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.GET, "/api/bookings", "/api/bookings/**")
@@ -87,11 +101,18 @@ public class WebSecurityConfig {
                 // ✅ Loyalty endpoints - JWT required
                 .requestMatchers(HttpMethod.GET, "/api/loyalty/purchased-coupons/**", "/api/loyalty/points/**")
                     .hasRole("CUSTOMER")
-                .requestMatchers(HttpMethod.POST, "/api/loyalty/coupons/create", "/api/loyalty/coupons/update")
+                .requestMatchers(HttpMethod.POST, "/api/loyalty/coupons/create")
+                    .hasRole("SUPERADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/loyalty/coupons/update")
                     .hasRole("SUPERADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/loyalty/coupons/purchase")
                     .hasRole("CUSTOMER")
-                .requestMatchers(HttpMethod.GET, "/api/loyalty/coupons")
+                
+                // ✅ ADD: GET untuk fetch coupon detail untuk update
+                .requestMatchers(HttpMethod.GET, "/api/loyalty/coupons/update/**")
+                    .hasRole("SUPERADMIN")
+                
+                .requestMatchers(HttpMethod.GET, "/api/loyalty/coupons", "/api/loyalty/coupons/**")
                     .hasAnyRole("CUSTOMER", "SUPERADMIN")
 
                 .anyRequest().authenticated()

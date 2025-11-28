@@ -49,6 +49,19 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public List<PropertyResponseDTO> getAllProperty() {
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            List<PropertyResponseDTO> propertiesByOwner = new ArrayList<>(propertyRepository.findByOwnerId(ownerId).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList()));
+            
+            if (propertiesByOwner.isEmpty()) {
+                return null;
+            }
+
+            return propertiesByOwner;
+        }
+
         List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findAll().stream()
             .map(this::convertToDto)
             .collect(Collectors.toList()));
@@ -272,6 +285,8 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         existingProperty.setPropertyName(request.getPropertyName());
         existingProperty.setAddress(request.getAddress());
         existingProperty.setDescription(request.getDescription());
+        existingProperty.setProvince(request.getProvince());
+        existingProperty.setType(request.getPropertyType());
         existingProperty.setUpdatedDate(LocalDateTime.now());
 
         // Update room types

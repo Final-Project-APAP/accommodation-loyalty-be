@@ -354,8 +354,8 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             throw new RuntimeException("You are not a customer");
         }
 
-        if (accommodationBooking.getStatus() != 0 && accommodationBooking.getStatus() != 1) {
-            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " cannot be updated because its status is not pending or confirmed");
+        if (accommodationBooking.getStatus() != 0) {
+            throw new RuntimeException("Accommodation Booking with ID " + dto.getBookingId() + " cannot be updated because its status is not pending");
         }
 
         if (accommodationBooking.getRefund() != 0 || accommodationBooking.getExtraPay() != 0) {

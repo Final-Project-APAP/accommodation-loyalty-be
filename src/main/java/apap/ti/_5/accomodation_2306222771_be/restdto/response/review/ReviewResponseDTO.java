@@ -21,5 +21,7 @@ public class ReviewResponseDTO {
     private int value;
     private String comment;
     private LocalDateTime createdDate;
+    private String customerId;
+    private String propertyId;
 }
 

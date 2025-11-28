@@ -51,6 +51,7 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
         return PropertyDetailForRoomTypeDTO.builder()
                 .propertyId(property.getPropertyId())
                 .propertyName(property.getPropertyName())
+                .propertyType(property.getType())
                 .build();
     }
 
@@ -90,7 +91,7 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
             int nextRoomNumber = getNextRoomNumberForFloor(propertyId, roomTypeRequest.getFloor());
 
             RoomType roomType = RoomType.builder()
-                    .roomTypeId(propertyRestService.generateRoomTypeId(getPropertyCounter(propertyId), roomTypeRequest.getName(), roomTypeRequest.getFloor()))
+                    .roomTypeId(UUID.randomUUID().toString())
                     .name(roomTypeRequest.getName())
                     .price(roomTypeRequest.getPrice())
                     .description(roomTypeRequest.getDescription())

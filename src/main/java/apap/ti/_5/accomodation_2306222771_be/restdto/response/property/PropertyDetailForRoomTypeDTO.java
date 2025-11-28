@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class PropertyDetailForRoomTypeDTO {
     private String propertyId;
     private String propertyName;
+    private int propertyType;
 }
