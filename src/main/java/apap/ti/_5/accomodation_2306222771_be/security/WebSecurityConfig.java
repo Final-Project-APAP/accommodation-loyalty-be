@@ -57,7 +57,6 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/property/create")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
                 
-                // ✅ ADD: GET untuk fetch property detail untuk update
                 .requestMatchers(HttpMethod.GET, "/api/property/update/**")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/property/update")
@@ -74,22 +73,41 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/property", "/api/property/**")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN", "CUSTOMER")
                 
-                // ✅ Booking endpoints
+                // ✅ Step 2: Get room detail dari property detail (CUSTOMER only)
+                // ✅ FIXED: Change pattern dari /create/** ke /create/{id} more specific
+                .requestMatchers(HttpMethod.GET, "/api/bookings/create")
+                    .hasRole("CUSTOMER")
+                
+                // ✅ PENTING: GET /api/bookings/create/{roomId} - Get room detail (dengan JWT)
                 .requestMatchers(HttpMethod.GET, "/api/bookings/create/**")
                     .hasRole("CUSTOMER")
-                    
+
+                // ✅ PENTING: GET /api/bookings/roomtypes/{propertyId}
+                .requestMatchers(HttpMethod.GET, "/api/bookings/roomtypes/**")
+                    .hasRole("CUSTOMER")
+                
+                // ✅ PENTING: GET /api/bookings/rooms/{roomTypeId}
+                .requestMatchers(HttpMethod.GET, "/api/bookings/rooms/**")
+                    .hasRole("CUSTOMER")
+                
+                // ✅ Step 3: Create booking
                 .requestMatchers(HttpMethod.POST, "/api/bookings/create")
                     .hasRole("CUSTOMER")
                 
-                // ✅ ADD: GET untuk fetch booking detail untuk update
+                // ✅ PENTING: GET /api/bookings/update/{bookingId} - Get booking detail untuk edit (dengan JWT)
                 .requestMatchers(HttpMethod.GET, "/api/bookings/update/**")
                     .hasRole("CUSTOMER")
 
-                .requestMatchers(HttpMethod.GET, "/api/bookings/chart**")
-                    .hasRole("ACCOMMODATION_OWNER")
-                
-                .requestMatchers(HttpMethod.PUT, "/api/bookings/update", "/api/bookings/update/**")
+                // ✅ PENTING: PUT /api/bookings/update - Update booking
+                .requestMatchers(HttpMethod.PUT, "/api/bookings/update")
                     .hasRole("CUSTOMER")
+                
+                // ✅ Chart/statistic untuk ACCOMMODATION_OWNER
+                .requestMatchers(HttpMethod.GET, "/api/bookings/chart**")
+                    .hasAnyRole("ACCOMMODATION_OWNER")
+                
+                // ✅ Get all bookings & detail (ACCOMMODATION_OWNER, SUPERADMIN, CUSTOMER)
+                // ✅ MUST come AFTER more specific patterns like /create/*, /update/*, /chart**
                 .requestMatchers(HttpMethod.GET, "/api/bookings", "/api/bookings/**")
                     .hasAnyRole("ACCOMMODATION_OWNER", "SUPERADMIN", "CUSTOMER")
                 
@@ -109,7 +127,6 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/loyalty/coupons/purchase")
                     .hasRole("CUSTOMER")
                 
-                // ✅ ADD: GET untuk fetch coupon detail untuk update
                 .requestMatchers(HttpMethod.GET, "/api/loyalty/coupons/update/**")
                     .hasRole("SUPERADMIN")
                 
@@ -119,7 +136,7 @@ public class WebSecurityConfig {
                 .anyRequest().authenticated()
             )
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .addFilterBefore(apiKeyFilter, UsernamePasswordAuthenticationFilter.class)  // ✅ ApiKeyFilter first
+            .addFilterBefore(apiKeyFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtValidationFilter, UsernamePasswordAuthenticationFilter.class)
             .exceptionHandling(e -> e
                 .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
