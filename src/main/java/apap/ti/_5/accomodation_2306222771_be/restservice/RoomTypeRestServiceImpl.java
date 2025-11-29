@@ -198,4 +198,22 @@ public class RoomTypeRestServiceImpl implements RoomTypeRestService {
         
         return maxRoomNumber + 1;
     }
+
+    @Override
+    public List<RoomTypeResponseDTO> getRoomTypesByProperty(String propertyId) {
+        List<RoomType> roomTypes = roomTypeRepository.findByPropertyPropertyId(propertyId);
+        
+        return roomTypes.stream()
+                .map(roomType -> RoomTypeResponseDTO.builder()
+                        .roomTypeId(roomType.getRoomTypeId())
+                        .propertyId(roomType.getProperty().getPropertyId())
+                        .name(roomType.getName())
+                        .capacity(roomType.getCapacity())
+                        .description(roomType.getDescription())
+                        .price(roomType.getPrice())
+                        .facility(roomType.getFacility())
+                        .floor(roomType.getFloor())
+                        .build())
+                .toList();
+    }
 }

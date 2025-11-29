@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface LoyaltyRestService {
     List<CouponResponseDTO> getAllCoupons();
 
-    List<CouponResponseDTO> getAllPurchasedCoupons(UUID customerId);
+    List<PurchasedCouponResponseDTO> getAllPurchasedCoupons(UUID customerId);
 
     LoyaltyPointsResponseDTO getLoyaltyPoints(UUID customerId);
 
@@ -20,7 +20,7 @@ public interface LoyaltyRestService {
 
     CouponResponseDTO purchaseCoupon(PurchaseCouponRequestDTO purchaseCouponRequestDTO);
 
-    PurchasedCouponResponseDTO useCoupon(UseCouponRequestDTO useCouponRequestDTO);
+    UseCouponResponseDTO useCoupon(UseCouponRequestDTO useCouponRequestDTO);
 
     CouponResponseDTO updateCoupon(UpdateCouponRequestDTO updateCouponRequestDTO);
 

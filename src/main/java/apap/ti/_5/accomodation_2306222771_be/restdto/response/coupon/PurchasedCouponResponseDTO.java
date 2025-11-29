@@ -5,10 +5,19 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.UUID;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class PurchasedCouponResponseDTO {
-    private Integer percentOff;
+    private UUID couponId;
+    private String couponName;
+    private String description;
+    private int points;
+    private int percentOff;
+    private String code;
+    private String purchasedDate;
+    private String usedDate;
 }

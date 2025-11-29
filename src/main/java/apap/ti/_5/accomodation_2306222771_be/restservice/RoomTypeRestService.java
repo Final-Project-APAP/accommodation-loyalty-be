@@ -10,4 +10,5 @@ public interface RoomTypeRestService {
     
     List<RoomTypeResponseDTO> addRoomTypesToProperty(String propertyId, AddRoomTypesToPropertyRequestDTO requestDTO);
 
+    List<RoomTypeResponseDTO> getRoomTypesByProperty(String propertyId);
 }

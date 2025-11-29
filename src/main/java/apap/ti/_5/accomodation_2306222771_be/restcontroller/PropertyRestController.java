@@ -33,6 +33,7 @@ public class PropertyRestController {
     public static final String UPDATE_ROOM_SUBMIT = "/updateroom";
     public static final String ROOM_MAINTENANCE = "/maintenance/add";
     public static final String PROVINCES = "/provinces";
+    public static final String ROOM_TYPES_BY_PROPERTY = "/roomtypes/{propertyId}";
 
     private final PropertyRestService propertyRestService;
     private final RoomTypeRestService roomTypeRestService;
@@ -331,6 +332,26 @@ public class PropertyRestController {
             baseResponseDTO.setMessage("Error retrieving provinces: " + e.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @GetMapping(ROOM_TYPES_BY_PROPERTY)
+    public ResponseEntity<BaseResponseDTO<List<RoomTypeResponseDTO>>> getRoomTypesByProperty(@PathVariable String propertyId) {
+        var baseResponseDTO = new BaseResponseDTO<List<RoomTypeResponseDTO>>();
+
+        try {
+            List<RoomTypeResponseDTO> roomTypes = roomTypeRestService.getRoomTypesByProperty(propertyId);
+
+            baseResponseDTO.setData(roomTypes);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Room types retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
         }
     }
 }

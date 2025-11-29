@@ -40,9 +40,22 @@ public class LoyaltyRestServiceImpl implements LoyaltyRestService {
                 .build();
     }
 
-    private PurchasedCouponResponseDTO convertToPurchasedCouponDto(Coupon purchasedCoupon) {
-        return PurchasedCouponResponseDTO.builder()
+    private UseCouponResponseDTO convertToPurchasedCouponDto(Coupon purchasedCoupon) {
+        return UseCouponResponseDTO.builder()
                 .percentOff(purchasedCoupon.getPercentOff())
+                .build();
+    }
+
+    private PurchasedCouponResponseDTO convertToPurchasedDto(Coupon coupon, PurchasedCoupon purchasedCoupon) {
+        return PurchasedCouponResponseDTO.builder()
+                .couponId(coupon.getId())
+                .couponName(coupon.getName())
+                .description(coupon.getDescription())
+                .points(coupon.getPoints())
+                .percentOff(coupon.getPercentOff())
+                .code(purchasedCoupon.getCode())
+                .purchasedDate(purchasedCoupon.getPurchasedDate().toString())
+                .usedDate(purchasedCoupon.getUsedDate() != null ? purchasedCoupon.getUsedDate().toString() : null)
                 .build();
     }
 
@@ -59,7 +72,7 @@ public class LoyaltyRestServiceImpl implements LoyaltyRestService {
     }
 
     @Override
-    public List<CouponResponseDTO> getAllPurchasedCoupons(UUID customerId) {
+    public List<PurchasedCouponResponseDTO> getAllPurchasedCoupons(UUID customerId) {
         if (!JwtUtils.isCustomer() && !JwtUtils.getCurrentUserId().equals(customerId)) {
             throw new RuntimeException("Access denied");
         }
@@ -77,7 +90,13 @@ public class LoyaltyRestServiceImpl implements LoyaltyRestService {
         }
         
         return coupons.stream()
-                .map(this::convertToCouponDto)
+                .map(coupon -> {
+                    PurchasedCoupon matchingPurchasedCoupon = purchasedCoupons.stream()
+                            .filter(pc -> pc.getCouponId().equals(coupon.getId()))
+                            .findFirst()
+                            .orElse(null);
+                    return convertToPurchasedDto(coupon, matchingPurchasedCoupon);
+                })
                 .collect(Collectors.toList());
     }
 
@@ -196,16 +215,13 @@ public class LoyaltyRestServiceImpl implements LoyaltyRestService {
     }
 
     @Override
-    public PurchasedCouponResponseDTO useCoupon(UseCouponRequestDTO useCouponRequestDTO) {
-        if (!JwtUtils.isCustomer() && !JwtUtils.getCurrentUserId().equals(useCouponRequestDTO.getCustomerId())) {
-            throw new RuntimeException("Access denied");
-        }
-        
+    public UseCouponResponseDTO useCoupon(UseCouponRequestDTO useCouponRequestDTO) {
         PurchasedCoupon purchasedCoupon = purchasedCouponRepository.findByCode(useCouponRequestDTO.getCode());
 
         if (purchasedCoupon == null || !purchasedCoupon.getCustomerId().equals(useCouponRequestDTO.getCustomerId()) || purchasedCoupon.getUsedDate() != null) {
             throw new RuntimeException("Invalid coupon code");
         }
+        
         purchasedCoupon.setUsedDate(LocalDateTime.now());
         purchasedCouponRepository.save(purchasedCoupon);
         Coupon coupon = couponRepository.findById(purchasedCoupon.getCouponId()).orElseThrow();

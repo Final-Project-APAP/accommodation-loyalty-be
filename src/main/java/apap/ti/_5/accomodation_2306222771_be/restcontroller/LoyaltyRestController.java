@@ -50,11 +50,11 @@ public class LoyaltyRestController {
     }
 
     @GetMapping(ALL_PURCHASED_COUPONS)
-    public ResponseEntity<BaseResponseDTO<List<CouponResponseDTO>>> getAllPurchasedCoupons(@PathVariable String customerId) {
-        var baseResponseDTO = new BaseResponseDTO<List<CouponResponseDTO>>();
+    public ResponseEntity<BaseResponseDTO<List<PurchasedCouponResponseDTO>>> getAllPurchasedCoupons(@PathVariable String customerId) {
+        var baseResponseDTO = new BaseResponseDTO<List<PurchasedCouponResponseDTO>>();
 
         try {
-            List<CouponResponseDTO> coupons = loyaltyRestService.getAllPurchasedCoupons(UUID.fromString(customerId));
+            List<PurchasedCouponResponseDTO> coupons = loyaltyRestService.getAllPurchasedCoupons(UUID.fromString(customerId));
             
             baseResponseDTO.setData(coupons);
             baseResponseDTO.setStatus(HttpStatus.OK.value());
@@ -190,11 +190,11 @@ public class LoyaltyRestController {
     }
 
     @PostMapping(USE_COUPONS)
-    public ResponseEntity<BaseResponseDTO<PurchasedCouponResponseDTO>> useCoupon(@Valid @RequestBody UseCouponRequestDTO dto, @RequestHeader("x-api-key") String apiKey) {
-        var baseResponseDTO = new BaseResponseDTO<PurchasedCouponResponseDTO>();
+    public ResponseEntity<BaseResponseDTO<UseCouponResponseDTO>> useCoupon(@Valid @RequestBody UseCouponRequestDTO dto, @RequestHeader("x-api-key") String apiKey) {
+        var baseResponseDTO = new BaseResponseDTO<UseCouponResponseDTO>();
 
         try {
-            PurchasedCouponResponseDTO usedCoupon = loyaltyRestService.useCoupon(dto);
+            UseCouponResponseDTO usedCoupon = loyaltyRestService.useCoupon(dto);
             
             baseResponseDTO.setData(usedCoupon);
             baseResponseDTO.setStatus(HttpStatus.OK.value());
