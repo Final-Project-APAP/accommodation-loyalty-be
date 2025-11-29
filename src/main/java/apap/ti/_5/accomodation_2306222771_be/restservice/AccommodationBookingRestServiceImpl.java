@@ -93,9 +93,21 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
 
     @Override
     public List<AccommodationBookingResponseDTO> getAccommodationBookingBySearch(String search) {
-        return accommodationBookingRepository.findBookingBySearch(search).stream()
+        List<AccommodationBookingResponseDTO> bookings = accommodationBookingRepository.findBookingBySearch(search).stream()
             .map(this::convertToDto)
             .collect(Collectors.toList());
+        
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            bookings = bookings.stream()
+                .filter(booking -> {
+                    AccommodationBooking ab = accommodationBookingRepository.findByBookingId(booking.getBookingId()).get();
+                    Property property = getPropertyFromRoom(ab.getRoom());
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+        }
+        return bookings;
     }
 
     @Override
@@ -105,6 +117,16 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
 
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            bookings = bookings.stream()
+                .filter(booking -> {
+                    AccommodationBooking ab = accommodationBookingRepository.findByBookingId(booking.getBookingId()).get();
+                    Property property = getPropertyFromRoom(ab.getRoom());
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+        }
         return bookings;
     }
 
@@ -115,6 +137,16 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
 
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            bookings = bookings.stream()
+                .filter(booking -> {
+                    AccommodationBooking ab = accommodationBookingRepository.findByBookingId(booking.getBookingId()).get();
+                    Property property = getPropertyFromRoom(ab.getRoom());
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+        }
         return bookings;
     }
 

@@ -104,6 +104,20 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             return null;
         }
 
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
+        }
+
         return properties;
     }
 
@@ -115,6 +129,20 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         
         if (properties.isEmpty()) {
             return null;
+        }
+
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
         }
 
         return properties;
@@ -130,6 +158,20 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             return null;
         }
 
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
+        }
+
         return properties;
     }
 
@@ -141,6 +183,20 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         
         if (properties.isEmpty()) {
             return null;
+        }
+
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
         }
 
         return properties;
@@ -236,7 +292,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 String roomName = String.valueOf(nextRoomNumber + i);
                 
                 Room room = Room.builder()
-                        .roomId(generateRoomId(savedProperty.getPropertyId(), roomName))
+                        .roomId(UUID.randomUUID().toString())
                         .name(roomName)
                         .roomType(savedRoomType)
                         .createdDate(LocalDateTime.now())
@@ -463,9 +519,25 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public List<PropertyResponseDTO> getPropertyBySearch(String search) {
-        return propertyRepository.findPropertyBySearch(search).stream()
+        List<PropertyResponseDTO> properties = propertyRepository.findPropertyBySearch(search).stream()
             .map(this::convertToDto)
             .collect(Collectors.toList());
+
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
+        }
+
+        return properties;
     }
 
     @Override
