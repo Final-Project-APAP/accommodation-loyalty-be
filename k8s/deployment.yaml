@@ -47,5 +47,5 @@ spec:
             - name: API_KEY_VALUE
               valueFrom:
                 secretKeyRef:
-                  name: accomodation-secret
+                  name: accommodation-secret
                   key: API_KEY_VALUE
