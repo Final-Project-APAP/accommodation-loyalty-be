@@ -49,3 +49,8 @@ spec:
                 secretKeyRef:
                   name: accommodation-secret
                   key: API_KEY_VALUE
+            - name: PROFILE_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: accommodation-config
+                  key: PROFILE_SERVICE_URL
