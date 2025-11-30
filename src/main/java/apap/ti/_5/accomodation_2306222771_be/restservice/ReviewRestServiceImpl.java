@@ -10,6 +10,7 @@ import apap.ti._5.accomodation_2306222771_be.restdto.response.review.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.review.*;
 import apap.ti._5.accomodation_2306222771_be.security.jwt.JwtUtils;
 import java.util.UUID;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -68,7 +69,9 @@ public class ReviewRestServiceImpl implements ReviewRestService {
             throw new RuntimeException("Cannot create review: Booking must be completed to leave a review");
         }
 
-        if (accommodationReviewRepository.findByBookingId(createReviewRequestDTO.getBookingId()) != null) {
+        Optional<AccommodationReview> existingReview = accommodationReviewRepository.findByBookingId(createReviewRequestDTO.getBookingId());
+    
+        if (existingReview.isPresent()) {
             throw new RuntimeException("Review for booking ID " + createReviewRequestDTO.getBookingId() + " already exists");
         }
 

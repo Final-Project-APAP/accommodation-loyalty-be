@@ -1,7 +1,6 @@
 package apap.ti._5.accomodation_2306222771_be.restservice;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -78,26 +77,17 @@ public class LoyaltyRestServiceImpl implements LoyaltyRestService {
         }
         
         List<PurchasedCoupon> purchasedCoupons = purchasedCouponRepository.findByCustomerId(customerId);
-        List<Coupon> coupons = new ArrayList<>();
-
-        for (PurchasedCoupon pc : purchasedCoupons) {
-            for (Coupon c : couponRepository.findAll()) {
-                if (c.getId().equals(pc.getCouponId())) {
-                    coupons.add(c);
-                    break;
-                }
-            }
-        }
         
-        return coupons.stream()
-                .map(coupon -> {
-                    PurchasedCoupon matchingPurchasedCoupon = purchasedCoupons.stream()
-                            .filter(pc -> pc.getCouponId().equals(coupon.getId()))
-                            .findFirst()
-                            .orElse(null);
-                    return convertToPurchasedDto(coupon, matchingPurchasedCoupon);
-                })
-                .collect(Collectors.toList());
+        return purchasedCoupons.stream()
+            .map(purchasedCoupon -> {
+                // Get the coupon details
+                Coupon coupon = couponRepository.findById(purchasedCoupon.getCouponId())
+                        .orElseThrow(() -> new RuntimeException("Coupon not found"));
+                
+                // Convert to DTO with purchased coupon info (code, dates)
+                return convertToPurchasedDto(coupon, purchasedCoupon);
+            })
+            .collect(Collectors.toList());
     }
 
     @Override

@@ -8,6 +8,7 @@ import apap.ti._5.accomodation_2306222771_be.model.AccommodationReview;
 import java.util.UUID;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface AccommodationReviewRepository extends JpaRepository<AccommodationReview, UUID> {
     @Override
@@ -15,7 +16,7 @@ public interface AccommodationReviewRepository extends JpaRepository<Accommodati
 
     List<AccommodationReview> findByCustomerId(UUID userProfileId);
 
-    List<AccommodationReview> findByBookingId(String accommodationId);
+    Optional<AccommodationReview> findByBookingId(String accommodationId);
 
     AccommodationReview findByReviewId(UUID reviewId);
 
