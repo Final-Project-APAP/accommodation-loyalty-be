@@ -358,16 +358,16 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
                 .build();
     }
 
-    public String generateBookingId(String roomId, LocalDateTime createdDate) {
-        String roomPart1 = roomId.split("-")[2];
-        String roomPart2 = roomId.split("-")[3];
-        String datePart = createdDate.getYear() + "-" + String.format("%02d", createdDate.getMonthValue()) + "-" + String.format("%02d", createdDate.getDayOfMonth()) +
-                "-" + String.format("%02d", createdDate.getHour()) + ":" + String.format("%02d", createdDate.getMinute()) + ":" + String.format("%02d", createdDate.getSecond());
+    // public String generateBookingId(String roomId, LocalDateTime createdDate) {
+    //     String roomPart1 = roomId.split("-")[2];
+    //     String roomPart2 = roomId.split("-")[3];
+    //     String datePart = createdDate.getYear() + "-" + String.format("%02d", createdDate.getMonthValue()) + "-" + String.format("%02d", createdDate.getDayOfMonth()) +
+    //             "-" + String.format("%02d", createdDate.getHour()) + ":" + String.format("%02d", createdDate.getMinute()) + ":" + String.format("%02d", createdDate.getSecond());
 
-        String result = "BOOK-" + roomPart1 + "-"  + roomPart2 + "-" + datePart;
+    //     String result = "BOOK-" + roomPart1 + "-"  + roomPart2 + "-" + datePart;
 
-        return result;
-    }
+    //     return result;
+    // }
 
     @Override
     @Transactional
@@ -649,7 +649,7 @@ public class AccommodationBookingRestServiceImpl implements AccommodationBooking
             for (AccommodationBooking booking : accommodationBookings) {
                 if (booking.getRoom().getRoomType().getProperty().equals(property) &&
                         booking.getCheckOutDate().getMonthValue() == month &&
-                        booking.getCheckOutDate().getYear() == year && booking.getStatus() == 4) {
+                        booking.getCheckOutDate().getYear() == year && booking.getStatus() == 1 && booking.getCheckOutDate().isBefore(LocalDateTime.now())) {
                     totalIncome += booking.getTotalPrice();
                 }
             }

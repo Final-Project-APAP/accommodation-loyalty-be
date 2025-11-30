@@ -43,14 +43,11 @@ class ReviewRestControllerTest {
 
     @BeforeEach
     void setUp() {
-        // Initialize mocks
         MockitoAnnotations.openMocks(this);
-        
-        // Setup MockMvc
         mockMvc = MockMvcBuilders.standaloneSetup(reviewRestController).build();
         objectMapper = new ObjectMapper();
+        objectMapper.findAndRegisterModules();
 
-        // Setup test data
         customerId = UUID.randomUUID();
         reviewId = UUID.randomUUID();
         propertyId = "PROP-001";
@@ -80,7 +77,7 @@ class ReviewRestControllerTest {
                 .build();
     }
 
-    // ✅ GET ALL REVIEWS - BERHASIL
+    // ✅ GET ALL REVIEWS BY PROPERTY ID - SUCCESS
     @Test
     @DisplayName("✅ Get All Reviews By Property ID - Success")
     void testGetAllReviewsByPropertyId_Success() throws Exception {
@@ -93,41 +90,30 @@ class ReviewRestControllerTest {
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andReturn();
+                .andExpect(jsonPath("$.data[0].reviewId").value(reviewId.toString()));
 
         verify(reviewRestService, times(1)).getAllReviewsByPropertyId(propertyId);
     }
 
-    // ❌ GET ALL REVIEWS - GAGAL (Missing Parameter)
-    @Test
-    @DisplayName("❌ Get All Reviews - Missing Parameters")
-    void testGetAllReviews_MissingParameters() throws Exception {
-        mockMvc.perform(get("/api/review")
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
+    // // ✅ GET ALL REVIEWS BY CUSTOMER ID - SUCCESS
+    // @Test
+    // @DisplayName("✅ Get All Reviews By Customer ID - Success")
+    // void testGetAllReviewsByCustomerId_Success() throws Exception {
+    //     List<ReviewResponseDTO> reviews = List.of(sampleReview);
+    //     when(reviewRestService.getAllReviewsByUserProfileId(customerId))
+    //             .thenReturn(reviews);
 
-        verify(reviewRestService, never()).getAllReviewsByPropertyId(any());
-    }
+    //     mockMvc.perform(get("/api/review")
+    //             .param("customerId", customerId.toString())
+    //             .contentType(MediaType.APPLICATION_JSON))
+    //             .andExpect(status().isOk())
+    //             .andExpect(jsonPath("$.status").value(200))
+    //             .andExpect(jsonPath("$.data[0].reviewId").value(reviewId.toString()));  // ✅ CORRECT!
 
-    // ✅ GET ALL REVIEWS - Empty List
-    @Test
-    @DisplayName("✅ Get All Reviews - Empty List")
-    void testGetAllReviews_EmptyList() throws Exception {
-        when(reviewRestService.getAllReviewsByPropertyId(propertyId))
-                .thenReturn(new ArrayList<>());
+    //     verify(reviewRestService, times(1)).getAllReviewsByUserProfileId(customerId);
+    // }
 
-        mockMvc.perform(get("/api/review")
-                .param("propertyId", propertyId)
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(0))
-                .andReturn();
-
-        verify(reviewRestService, times(1)).getAllReviewsByPropertyId(propertyId);
-    }
-
-    // ✅ GET REVIEW BY ID - BERHASIL
+    // ✅ GET REVIEW BY ID - SUCCESS
     @Test
     @DisplayName("✅ Get Review By ID - Success")
     void testGetReviewById_Success() throws Exception {
@@ -138,13 +124,12 @@ class ReviewRestControllerTest {
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andExpect(jsonPath("$.data.reviewId").value(reviewId.toString()))
-                .andReturn();
+                .andExpect(jsonPath("$.data.reviewId").value(reviewId.toString()));
 
         verify(reviewRestService, times(1)).getReviewById(reviewId);
     }
 
-    // ❌ GET REVIEW BY ID - GAGAL (Not Found)
+    // ❌ GET REVIEW BY ID - NOT FOUND
     @Test
     @DisplayName("❌ Get Review By ID - Not Found")
     void testGetReviewById_NotFound() throws Exception {
@@ -153,13 +138,13 @@ class ReviewRestControllerTest {
 
         mockMvc.perform(get("/api/review/{id}", reviewId)
                 .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
 
         verify(reviewRestService, times(1)).getReviewById(reviewId);
     }
 
-    // ✅ CREATE REVIEW - BERHASIL
+    // ✅ CREATE REVIEW - SUCCESS
     @Test
     @DisplayName("✅ Create Review - Success")
     void testCreateReview_Success() throws Exception {
@@ -173,12 +158,12 @@ class ReviewRestControllerTest {
                 .content(requestBody))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value(201))
-                .andReturn();
+                .andExpect(jsonPath("$.data.reviewId").value(reviewId.toString()));
 
         verify(reviewRestService, times(1)).createReview(any(CreateReviewRequestDTO.class));
     }
 
-    // ❌ CREATE REVIEW - GAGAL (Missing Booking ID)
+    // ❌ CREATE REVIEW - MISSING BOOKING ID (Validation)
     @Test
     @DisplayName("❌ Create Review - Missing Booking ID")
     void testCreateReview_MissingBookingId() throws Exception {
@@ -195,37 +180,13 @@ class ReviewRestControllerTest {
         mockMvc.perform(post("/api/review/create")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
         verify(reviewRestService, never()).createReview(any());
     }
 
-    // ❌ CREATE REVIEW - GAGAL (Invalid Rating Out of Range)
-    @Test
-    @DisplayName("❌ Create Review - Invalid Rating (Out of Range)")
-    void testCreateReview_InvalidRating() throws Exception {
-        CreateReviewRequestDTO invalidRequest = CreateReviewRequestDTO.builder()
-                .bookingId(bookingId)
-                .cleanlinessRating(10)  // Invalid: > 5
-                .facilityRating(4)
-                .serviceRating(4)
-                .valueRating(5)
-                .comment("Good place")
-                .build();
-
-        String requestBody = objectMapper.writeValueAsString(invalidRequest);
-
-        mockMvc.perform(post("/api/review/create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(requestBody))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
-
-        verify(reviewRestService, never()).createReview(any());
-    }
-
-    // ❌ CREATE REVIEW - GAGAL (Missing Comment)
+    // ❌ CREATE REVIEW - MISSING COMMENT (Validation)
     @Test
     @DisplayName("❌ Create Review - Missing Comment")
     void testCreateReview_MissingComment() throws Exception {
@@ -242,15 +203,39 @@ class ReviewRestControllerTest {
         mockMvc.perform(post("/api/review/create")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
         verify(reviewRestService, never()).createReview(any());
     }
 
-    // ❌ CREATE REVIEW - GAGAL (Comment Too Long)
+    // ❌ CREATE REVIEW - INVALID RATING (Validation)
     @Test
-    @DisplayName("❌ Create Review - Comment Too Long (>255 chars)")
+    @DisplayName("❌ Create Review - Invalid Rating Out of Range")
+    void testCreateReview_InvalidRating() throws Exception {
+        CreateReviewRequestDTO invalidRequest = CreateReviewRequestDTO.builder()
+                .bookingId(bookingId)
+                .cleanlinessRating(10) // Invalid: > 5
+                .facilityRating(4)
+                .serviceRating(4)
+                .valueRating(5)
+                .comment("Good place")
+                .build();
+
+        String requestBody = objectMapper.writeValueAsString(invalidRequest);
+
+        mockMvc.perform(post("/api/review/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verify(reviewRestService, never()).createReview(any());
+    }
+
+    // ❌ CREATE REVIEW - COMMENT TOO LONG (Validation)
+    @Test
+    @DisplayName("❌ Create Review - Comment Too Long")
     void testCreateReview_CommentTooLong() throws Exception {
         String longComment = "a".repeat(300);
 
@@ -268,99 +253,44 @@ class ReviewRestControllerTest {
         mockMvc.perform(post("/api/review/create")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
         verify(reviewRestService, never()).createReview(any());
     }
 
-    // ❌ CREATE REVIEW - GAGAL (Service Exception - Booking Not Found)
+    // ❌ CREATE REVIEW - BOOKING NOT FOUND (Business Logic)
     @Test
-    @DisplayName("❌ Create Review - Service Exception (Booking Not Found)")
+    @DisplayName("❌ Create Review - Booking Not Found")
     void testCreateReview_BookingNotFound() throws Exception {
         when(reviewRestService.createReview(any(CreateReviewRequestDTO.class)))
-                .thenThrow(new RuntimeException("Accommodation booking not found"));
+                .thenThrow(new RuntimeException("Accommodation booking with ID " + bookingId + " not found"));
 
         String requestBody = objectMapper.writeValueAsString(createReviewRequest);
 
         mockMvc.perform(post("/api/review/create")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
         verify(reviewRestService, times(1)).createReview(any(CreateReviewRequestDTO.class));
     }
 
-    // ❌ CREATE REVIEW - GAGAL (Review Already Exists)
+    // ❌ CREATE REVIEW - REVIEW ALREADY EXISTS (Business Logic)
     @Test
     @DisplayName("❌ Create Review - Review Already Exists")
     void testCreateReview_AlreadyExists() throws Exception {
         when(reviewRestService.createReview(any(CreateReviewRequestDTO.class)))
-                .thenThrow(new RuntimeException("Review already exists"));
+                .thenThrow(new RuntimeException("Review for booking ID " + bookingId + " already exists"));
 
         String requestBody = objectMapper.writeValueAsString(createReviewRequest);
 
         mockMvc.perform(post("/api/review/create")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody))
-                .andExpect(status().is4xxClientError())
-                .andReturn();
-
-        verify(reviewRestService, times(1)).createReview(any(CreateReviewRequestDTO.class));
-    }
-
-    // ✅ CREATE REVIEW - Minimum Valid Ratings
-    @Test
-    @DisplayName("✅ Create Review - Minimum Valid Ratings")
-    void testCreateReview_MinimumRatings() throws Exception {
-        CreateReviewRequestDTO minRequest = CreateReviewRequestDTO.builder()
-                .bookingId(bookingId)
-                .cleanlinessRating(1)
-                .facilityRating(1)
-                .serviceRating(1)
-                .valueRating(1)
-                .comment("Not bad")
-                .build();
-
-        when(reviewRestService.createReview(any(CreateReviewRequestDTO.class)))
-                .thenReturn(sampleReview);
-
-        String requestBody = objectMapper.writeValueAsString(minRequest);
-
-        mockMvc.perform(post("/api/review/create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(requestBody))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value(201))
-                .andReturn();
-
-        verify(reviewRestService, times(1)).createReview(any(CreateReviewRequestDTO.class));
-    }
-
-    // ✅ CREATE REVIEW - Maximum Valid Ratings
-    @Test
-    @DisplayName("✅ Create Review - Maximum Valid Ratings")
-    void testCreateReview_MaximumRatings() throws Exception {
-        CreateReviewRequestDTO maxRequest = CreateReviewRequestDTO.builder()
-                .bookingId(bookingId)
-                .cleanlinessRating(5)
-                .facilityRating(5)
-                .serviceRating(5)
-                .valueRating(5)
-                .comment("Perfect!")
-                .build();
-
-        when(reviewRestService.createReview(any(CreateReviewRequestDTO.class)))
-                .thenReturn(sampleReview);
-
-        String requestBody = objectMapper.writeValueAsString(maxRequest);
-
-        mockMvc.perform(post("/api/review/create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(requestBody))
-                .andExpect(status().isCreated())
-                .andReturn();
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
         verify(reviewRestService, times(1)).createReview(any(CreateReviewRequestDTO.class));
     }

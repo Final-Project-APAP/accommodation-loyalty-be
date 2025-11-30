@@ -252,3 +252,7 @@ Dengan Docker saja, kamu harus mengelola semua hal tersebut secara manual.
     - Deploy otomatis (SSH, Kubernetes, Vercel, Cloud Run, dsb.)
 - Gunakan Git sebagai satu-satunya sumber kebenaran (single source of truth).
 - Semua perubahan code → trigger pipeline → aplikasi selalu up-to-date.
+
+
+## Dokumentasi API
+Untuk melihat dokumentasi api, silahkan jalankan backend spring boot ini lalu buka ```http://localhost:8080/swagger-ui/index.html``` pada browser (port menyesuaikan),

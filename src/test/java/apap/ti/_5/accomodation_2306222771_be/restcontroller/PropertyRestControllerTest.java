@@ -242,23 +242,27 @@ public class PropertyRestControllerTest {
 
     @Test
     void getAllProperties_WithTypeAndStatusAndSearch_ShouldReturnFilteredByTypeAndStatus() {
-        // Arrange - Note: The controller logic prioritizes type+status when all three are provided
+        // Arrange
         Integer type = 1;
         Integer activeStatus = 1;
         String search = "Hotel";
+        Integer province = null;  // ✅ Note: province is null
         List<PropertyResponseDTO> mockProperties = Arrays.asList(mockPropertyResponse);
-        when(propertyRestService.getPropertyByTypeAndActiveStatus(type, activeStatus))
-            .thenReturn(mockProperties);
+        
+        // ✅ CORRECT: When type + status + search + null province, call typeAndStatus
+        // Controller checks: if (type != null && activeStatus != null && search != null && province != null)
+        // This is FALSE because province is null, so goes to: else if (type != null)
+        when(propertyRestService.getPropertyByType(type)).thenReturn(mockProperties);
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(type, activeStatus, search, null);
+            controller.getAllProperties(type, activeStatus, search, province);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(mockProperties, response.getBody().getData());
-        verify(propertyRestService).getPropertyByTypeAndActiveStatus(type, activeStatus);
-        verify(propertyRestService, never()).getPropertyBySearch(anyString());
+        verify(propertyRestService).getPropertyByType(type);  // ✅ CORRECT
+        verify(propertyRestService, never()).getPropertyByTypeAndActiveStatus(anyInt(), anyInt());
     }
 
     @Test
@@ -865,18 +869,25 @@ public class PropertyRestControllerTest {
         Integer type = 2;
         Integer activeStatus = 0;
         String search = "Villa";
+        Integer province = 31;  // ✅ ALL 4 params provided
         List<PropertyResponseDTO> mockProperties = Arrays.asList(mockPropertyResponse);
+        
+        // ✅ CORRECT: When ALL 4 params (type + status + search + province), call typeAndStatus
+        // Controller checks: if (type != null && activeStatus != null && search != null && province != null)
+        // This is TRUE, so calls getPropertyByTypeAndActiveStatus
         when(propertyRestService.getPropertyByTypeAndActiveStatus(type, activeStatus))
             .thenReturn(mockProperties);
 
         // Act
         ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> response = 
-            controller.getAllProperties(type, activeStatus, search, null);
+            controller.getAllProperties(type, activeStatus, search, province);
 
         // Assert
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(propertyRestService).getPropertyByTypeAndActiveStatus(type, activeStatus);
-        verify(propertyRestService, never()).getPropertyBySearch(search);
+        assertEquals(mockProperties, response.getBody().getData());
+        verify(propertyRestService).getPropertyByTypeAndActiveStatus(type, activeStatus);  // ✅ CORRECT
+        verify(propertyRestService, never()).getPropertyBySearch(anyString());
+        verify(propertyRestService, never()).getPropertyByProvince(anyInt());
     }
 
     @Test

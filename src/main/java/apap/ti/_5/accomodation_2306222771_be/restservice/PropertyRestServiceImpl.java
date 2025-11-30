@@ -366,8 +366,12 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         Property property = propertyRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Property not found"));
 
-        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false && JwtUtils.getCurrentUserId() != property.getOwnerId()) {
+        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false) {
             throw new RuntimeException("Access denied: Only accommodation owners and super admins can update properties");
+        }
+
+        if (JwtUtils.isAccommodationOwner() && !property.getOwnerId().equals(JwtUtils.getCurrentUserId())) {
+            throw new RuntimeException("Access denied: You do not own this property");
         }
 
         if (hasActiveBookings(id)) {

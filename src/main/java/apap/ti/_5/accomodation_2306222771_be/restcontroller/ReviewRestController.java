@@ -39,40 +39,57 @@ public class ReviewRestController {
             @RequestParam(required = false) String propertyId
         ) {
 
-        var baseResponseDTO = new BaseResponseDTO<List<ReviewResponseDTO>>();
+        try {
+            var baseResponseDTO = new BaseResponseDTO<List<ReviewResponseDTO>>();
 
-        List<ReviewResponseDTO> reviews;
+            List<ReviewResponseDTO> reviews;
 
-        if (customerId != null) {
-            if (!JwtUtils.isCustomer()) {
-                throw new RuntimeException("Access denied: Only customers can view their reviews");
+            if (customerId != null) {
+                if (!JwtUtils.isCustomer()) {
+                    throw new RuntimeException("Access denied: Only customers can view their reviews");
+                }
+                reviews = reviewRestService.getAllReviewsByUserProfileId(customerId);
+            } else if (propertyId != null) {
+                reviews = reviewRestService.getAllReviewsByPropertyId(propertyId);
+            } else {
+                throw new RuntimeException("Either customerId or propertyId must be provided");
             }
-            reviews = reviewRestService.getAllReviewsByUserProfileId(customerId);
-        } else if (propertyId != null) {
-            reviews = reviewRestService.getAllReviewsByPropertyId(propertyId);
-        } else {
-            throw new RuntimeException("Either customerId or propertyId must be provided");
-        }
 
-        baseResponseDTO.setData(reviews);
-        baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setMessage("Reviews retrieved successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+            baseResponseDTO.setData(reviews);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Reviews retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+
+        } catch (Exception e) {
+            var errorResponseDTO = new BaseResponseDTO<List<ReviewResponseDTO>>();
+            errorResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            errorResponseDTO.setMessage(e.getMessage());
+            errorResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(errorResponseDTO, HttpStatus.BAD_REQUEST);
+        }
     }
     
     @GetMapping(VIEW_REVIEW)
     public ResponseEntity<BaseResponseDTO<ReviewResponseDTO>> getReviewById(
             @PathVariable("id") UUID reviewId
     ) {
-        var baseResponseDTO = new BaseResponseDTO<ReviewResponseDTO>();
-        ReviewResponseDTO review = reviewRestService.getReviewById(reviewId);
+        try {
+            var baseResponseDTO = new BaseResponseDTO<ReviewResponseDTO>();
+            ReviewResponseDTO review = reviewRestService.getReviewById(reviewId);
 
-        baseResponseDTO.setData(review);
-        baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setMessage("Review retrieved successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+            baseResponseDTO.setData(review);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Review retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (Exception e) {
+            var errorResponseDTO = new BaseResponseDTO<ReviewResponseDTO>();
+            errorResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            errorResponseDTO.setMessage(e.getMessage());
+            errorResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(errorResponseDTO, HttpStatus.NOT_FOUND);
+        }
     }
 
     @PostMapping(CREATE_REVIEW)
@@ -87,15 +104,29 @@ public class ReviewRestController {
             for (FieldError error : bindingResult.getFieldErrors()) {
                 errorMessage.append(error.getField()).append(" - ").append(error.getDefaultMessage()).append("; ");
             }
-            throw new RuntimeException(errorMessage.toString());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new BaseResponseDTO<ReviewResponseDTO>() {{
+                    setStatus(HttpStatus.BAD_REQUEST.value());
+                    setMessage(errorMessage.toString());
+                    setTimestamp(new Date());
+                }}
+            );
         }
 
-        ReviewResponseDTO createdReview = reviewRestService.createReview(dto);
+        try {
+            ReviewResponseDTO createdReview = reviewRestService.createReview(dto);
 
-        baseResponseDTO.setData(createdReview);
-        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
-        baseResponseDTO.setMessage("Review created successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+            baseResponseDTO.setData(createdReview);
+            baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+            baseResponseDTO.setMessage("Review created successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+        } catch (Exception e) {
+            var errorResponseDTO = new BaseResponseDTO<ReviewResponseDTO>();
+            errorResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            errorResponseDTO.setMessage(e.getMessage());
+            errorResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(errorResponseDTO, HttpStatus.BAD_REQUEST);
+        }
     }
 }
