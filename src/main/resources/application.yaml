@@ -28,5 +28,5 @@ accomodation-be:
 
 profile:
   service:
-    url: http://localhost:8081
+    url: "${PROFILE_SERVICE_URL}"
     validate-endpoint: /api/v1/auth/validate
