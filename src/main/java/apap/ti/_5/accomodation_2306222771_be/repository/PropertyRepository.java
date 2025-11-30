@@ -8,6 +8,7 @@ import apap.ti._5.accomodation_2306222771_be.model.Property;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface PropertyRepository extends JpaRepository<Property, String> {
     @Override
@@ -21,6 +22,10 @@ public interface PropertyRepository extends JpaRepository<Property, String> {
     List<Property> findByType(int type);
 
     List<Property> findByActiveStatus(int activeStatus);
+
+    List<Property> findByProvince(int province);
+
+    List<Property> findByOwnerId(UUID ownerId);
 
     @Query("SELECT u FROM Property u WHERE " +
            "LOWER(u.propertyName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +

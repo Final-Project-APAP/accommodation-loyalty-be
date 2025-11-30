@@ -235,9 +235,9 @@ public class AccommodationBookingRestController {
         }
     }
 
-    @PostMapping(BOOKING_PAY)
+    @PutMapping(BOOKING_PAY)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> payBooking(
-            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
+            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto, @RequestHeader("x-api-key") String apiKey) {
 
         var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
 
@@ -257,9 +257,9 @@ public class AccommodationBookingRestController {
         }
     }
 
-    @PostMapping(BOOKING_CANCEL)
+    @PutMapping(BOOKING_CANCEL)
     public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> cancelBooking(
-            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
+            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto, @RequestHeader("x-api-key") String apiKey) {
 
         var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
 
@@ -279,26 +279,26 @@ public class AccommodationBookingRestController {
         }
     }
 
-    @PostMapping(BOOKING_REFUND)
-    public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> refundBooking(
-            @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
-        var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
+    // @PutMapping(BOOKING_REFUND)
+    // public ResponseEntity<BaseResponseDTO<AccommodationBookingDetailResponseDTO>> refundBooking(
+    //         @Valid @RequestBody PaymentStatusAccommodationBookingDTO dto) {
+    //     var baseResponseDTO = new BaseResponseDTO<AccommodationBookingDetailResponseDTO>();
 
-        try {
-            AccommodationBookingDetailResponseDTO refundBooking = accommodationBookingRestService.refundAccommodationBooking(dto);
+    //     try {
+    //         AccommodationBookingDetailResponseDTO refundBooking = accommodationBookingRestService.refundAccommodationBooking(dto);
 
-            baseResponseDTO.setData(refundBooking);
-            baseResponseDTO.setStatus(HttpStatus.OK.value());
-            baseResponseDTO.setMessage("Booking refunded successfully");
-            baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
-        } catch (RuntimeException e) {
-            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage(e.getMessage());
-            baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
-        }
-    }
+    //         baseResponseDTO.setData(refundBooking);
+    //         baseResponseDTO.setStatus(HttpStatus.OK.value());
+    //         baseResponseDTO.setMessage("Booking refunded successfully");
+    //         baseResponseDTO.setTimestamp(new Date());
+    //         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    //     } catch (RuntimeException e) {
+    //         baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+    //         baseResponseDTO.setMessage(e.getMessage());
+    //         baseResponseDTO.setTimestamp(new Date());
+    //         return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+    //     }
+    // }
 
     // Tambahkan endpoint untuk manual trigger
     @PostMapping("/admin/process-status")

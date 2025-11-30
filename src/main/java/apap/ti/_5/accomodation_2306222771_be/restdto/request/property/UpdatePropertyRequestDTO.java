@@ -32,6 +32,12 @@ public class UpdatePropertyRequestDTO {
     @Size(max = 500, message = "Description must not exceed 500 characters")
     private String description;
 
+    @NotNull(message = "Property type is required")
+    private int propertyType;
+
+    @NotNull(message = "Province is required")
+    private int province;
+
     @NotNull(message = "Room types are required")
     @NotEmpty(message = "At least one room type is required")
     @Valid

@@ -7,6 +7,7 @@ import apap.ti._5.accomodation_2306222771_be.model.*;
 import apap.ti._5.accomodation_2306222771_be.repository.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.response.room.*;
 import apap.ti._5.accomodation_2306222771_be.restdto.request.room.*;
+import apap.ti._5.accomodation_2306222771_be.security.jwt.JwtUtils;
 
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,10 @@ public class RoomRestServiceImpl implements RoomRestService {
     @Override
     @Transactional
     public RoomMaintenanceResponseDTO createRoomMaintenance(CreateRoomMaintenanceDTO requestDTO) {
+        if (JwtUtils.isCustomer()) {
+            throw new RuntimeException("Access denied: Customers cannot schedule room maintenance");
+        }
+
         boolean isMaintenanceDateValid = maintenanceDateChecker(requestDTO.getMaintenanceStart(), requestDTO.getMaintenanceEnd());
 
         if (!isMaintenanceDateValid) {
@@ -30,6 +35,12 @@ public class RoomRestServiceImpl implements RoomRestService {
 
         Room room = roomRepository.findById(requestDTO.getRoomId())
             .orElseThrow(() -> new RuntimeException("Room with ID " + requestDTO.getRoomId() + " not found"));
+
+        Property property = room.getRoomType().getProperty();
+
+        if (JwtUtils.isAccommodationOwner() && !property.getOwnerId().equals(JwtUtils.getCurrentUserId())) {
+            throw new RuntimeException("Access denied: You do not own this property");
+        }
         
         if (room.getActiveRoom() == 0) {
             throw new RuntimeException("Room is not active");

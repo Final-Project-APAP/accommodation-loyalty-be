@@ -33,6 +33,7 @@ public class PropertyRestController {
     public static final String UPDATE_ROOM_SUBMIT = "/updateroom";
     public static final String ROOM_MAINTENANCE = "/maintenance/add";
     public static final String PROVINCES = "/provinces";
+    public static final String ROOM_TYPES_BY_PROPERTY = "/roomtypes/{propertyId}";
 
     private final PropertyRestService propertyRestService;
     private final RoomTypeRestService roomTypeRestService;
@@ -48,14 +49,15 @@ public class PropertyRestController {
     public ResponseEntity<BaseResponseDTO<List<PropertyResponseDTO>>> getAllProperties(
             @RequestParam(required = false) Integer type,
             @RequestParam(required = false) Integer activeStatus,
-            @RequestParam(required = false) String search
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Integer province
         ) {
 
         var baseResponseDTO = new BaseResponseDTO<List<PropertyResponseDTO>>();
 
         List<PropertyResponseDTO> properties;
 
-        if (type != null && activeStatus != null && search != null) {
+        if (type != null && activeStatus != null && search != null && province != null) {
             properties = propertyRestService.getPropertyByTypeAndActiveStatus(type, activeStatus);
         }
 
@@ -69,6 +71,10 @@ public class PropertyRestController {
 
         else if (search != null) {
             properties = propertyRestService.getPropertyBySearch(search);
+        }
+
+        else if (province != null) {
+            properties = propertyRestService.getPropertyByProvince(province);
         }
 
         else {
@@ -235,7 +241,7 @@ public class PropertyRestController {
         }
     }
 
-    @PostMapping(UPDATE_ROOM_SUBMIT)
+    @PutMapping(UPDATE_ROOM_SUBMIT)
     public ResponseEntity<BaseResponseDTO<List<RoomTypeResponseDTO>>> addRoomTypesToProperty(
             @Valid @RequestBody AddRoomTypesToPropertyRequestDTO dto,
             BindingResult bindingResult) {
@@ -326,6 +332,26 @@ public class PropertyRestController {
             baseResponseDTO.setMessage("Error retrieving provinces: " + e.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @GetMapping(ROOM_TYPES_BY_PROPERTY)
+    public ResponseEntity<BaseResponseDTO<List<RoomTypeResponseDTO>>> getRoomTypesByProperty(@PathVariable String propertyId) {
+        var baseResponseDTO = new BaseResponseDTO<List<RoomTypeResponseDTO>>();
+
+        try {
+            List<RoomTypeResponseDTO> roomTypes = roomTypeRestService.getRoomTypesByProperty(propertyId);
+
+            baseResponseDTO.setData(roomTypes);
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Room types retrieved successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(e.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
         }
     }
 }

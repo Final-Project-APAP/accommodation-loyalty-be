@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.cache.annotation.Cacheable;
 import lombok.extern.slf4j.Slf4j;
+import apap.ti._5.accomodation_2306222771_be.security.jwt.JwtUtils;
 
 @Service
 @Slf4j
@@ -48,6 +49,19 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public List<PropertyResponseDTO> getAllProperty() {
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            List<PropertyResponseDTO> propertiesByOwner = new ArrayList<>(propertyRepository.findByOwnerId(ownerId).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList()));
+            
+            if (propertiesByOwner.isEmpty()) {
+                return null;
+            }
+
+            return propertiesByOwner;
+        }
+
         List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findAll().stream()
             .map(this::convertToDto)
             .collect(Collectors.toList()));
@@ -90,6 +104,47 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             return null;
         }
 
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
+        }
+
+        return properties;
+    }
+
+    @Override
+    public List<PropertyResponseDTO> getPropertyByProvince(int province) {
+        List<PropertyResponseDTO> properties = new ArrayList<>(propertyRepository.findByProvince(province).stream()
+            .map(this::convertToDto)
+            .collect(Collectors.toList()));
+        
+        if (properties.isEmpty()) {
+            return null;
+        }
+
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
+        }
+
         return properties;
     }
 
@@ -103,6 +158,20 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             return null;
         }
 
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
+        }
+
         return properties;
     }
 
@@ -114,6 +183,20 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         
         if (properties.isEmpty()) {
             return null;
+        }
+
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
         }
 
         return properties;
@@ -146,12 +229,24 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public PropertyResponseDTO createPropertyWithRoomType(CreatePropertyRequestDTO request) {
+        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false) {
+            throw new RuntimeException("Access denied: Only accommodation owners and super admins can create properties");
+        }
+
         int totalRoom = request.getRoomTypes().stream()
                 .mapToInt(CreateRoomTypeRequestDTO::getUnit)
                 .sum();
 
+        UUID ownerId;
+
+        if (JwtUtils.isSuperAdmin()) {
+            ownerId = request.getOwnerId();
+        } else {
+            ownerId = JwtUtils.getCurrentUserId();
+        }
+        
         Property newProperty = Property.builder()
-                .propertyId(generatePropertyId(request.getType(), request.getOwnerId()))
+                .propertyId(UUID.randomUUID().toString())
                 .propertyName(request.getPropertyName())
                 .type(request.getType())
                 .address(request.getAddress())
@@ -161,7 +256,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 .updatedDate(LocalDateTime.now())
                 .listRoomType(new ArrayList<>())
                 .ownerName(request.getOwnerName())
-                .ownerId(request.getOwnerId())
+                .ownerId(ownerId)
                 .income(0)
                 .activeStatus(1)
                 .totalRoom(totalRoom)
@@ -177,7 +272,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
             int nextRoomNumber = getNextRoomNumberForFloor(savedProperty.getPropertyId(), roomTypeDTO.getFloor());
             
             RoomType roomType = RoomType.builder()
-                    .roomTypeId(generateRoomTypeId(getPropertyCounter(savedProperty.getPropertyId()), roomTypeDTO.getName(), roomTypeDTO.getFloor()))
+                    .roomTypeId(UUID.randomUUID().toString())
                     .name(roomTypeDTO.getName())
                     .price(roomTypeDTO.getPrice())
                     .description(roomTypeDTO.getDescription())
@@ -197,7 +292,7 @@ public class PropertyRestServiceImpl implements PropertyRestService {
                 String roomName = String.valueOf(nextRoomNumber + i);
                 
                 Room room = Room.builder()
-                        .roomId(generateRoomId(savedProperty.getPropertyId(), roomName))
+                        .roomId(UUID.randomUUID().toString())
                         .name(roomName)
                         .roomType(savedRoomType)
                         .createdDate(LocalDateTime.now())
@@ -235,6 +330,10 @@ public class PropertyRestServiceImpl implements PropertyRestService {
     public PropertyResponseDTO updatePropertyWithRoomType(UpdatePropertyRequestDTO request) {
         Property existingProperty = propertyRepository.findById(request.getPropertyId()).orElseThrow(() -> new RuntimeException("Property not found"));
 
+        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false && JwtUtils.getCurrentUserId() != existingProperty.getOwnerId()) {
+            throw new RuntimeException("Access denied: Only accommodation owners and super admins can update properties");
+        }
+
         if (existingProperty.getActiveStatus() == 0) {
             throw new RuntimeException("Property is not active");
         }
@@ -242,6 +341,8 @@ public class PropertyRestServiceImpl implements PropertyRestService {
         existingProperty.setPropertyName(request.getPropertyName());
         existingProperty.setAddress(request.getAddress());
         existingProperty.setDescription(request.getDescription());
+        existingProperty.setProvince(request.getProvince());
+        existingProperty.setType(request.getPropertyType());
         existingProperty.setUpdatedDate(LocalDateTime.now());
 
         // Update room types
@@ -262,12 +363,17 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public PropertyResponseDTO deletePropertyById(String id) {
+        Property property = propertyRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Property not found"));
+
+        if (JwtUtils.isSuperAdmin() == false && JwtUtils.isAccommodationOwner() == false && JwtUtils.getCurrentUserId() != property.getOwnerId()) {
+            throw new RuntimeException("Access denied: Only accommodation owners and super admins can update properties");
+        }
+
         if (hasActiveBookings(id)) {
             throw new RuntimeException("Cannot delete property. There are active bookings.");
         }
 
-        Property property = propertyRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Property not found"));
 
         if (property.getActiveStatus() == 0) {
             throw new RuntimeException("Property is not active");
@@ -413,9 +519,25 @@ public class PropertyRestServiceImpl implements PropertyRestService {
 
     @Override
     public List<PropertyResponseDTO> getPropertyBySearch(String search) {
-        return propertyRepository.findPropertyBySearch(search).stream()
+        List<PropertyResponseDTO> properties = propertyRepository.findPropertyBySearch(search).stream()
             .map(this::convertToDto)
             .collect(Collectors.toList());
+
+        if (JwtUtils.isAccommodationOwner()) {
+            UUID ownerId = JwtUtils.getCurrentUserId();
+            properties = properties.stream()
+                .filter(propertyDto -> {
+                    Property property = propertyRepository.findById(propertyDto.getPropertyId()).get();
+                    return property.getOwnerId().equals(ownerId);
+                })
+                .collect(Collectors.toList());
+            
+            if (properties.isEmpty()) {
+                return null;
+            }
+        }
+
+        return properties;
     }
 
     @Override
