@@ -86,3 +86,4 @@ jar {
     enabled = false
     archiveClassifier = ''
 }
+
